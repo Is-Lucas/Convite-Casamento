@@ -8,6 +8,7 @@ export function openDatabase(directory, root) {
  const db=new DatabaseSync(join(directory,'wedding.sqlite'));
  db.exec(`PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;
  CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY CHECK(id=1),json TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS mercado_pago (id INTEGER PRIMARY KEY CHECK(id=1),credential TEXT NOT NULL,mode TEXT NOT NULL CHECK(mode IN ('test','live')));
  CREATE TABLE IF NOT EXISTS guests (slug TEXT PRIMARY KEY,name TEXT NOT NULL,seats INTEGER NOT NULL CHECK(seats BETWEEN 1 AND 50),phone TEXT NOT NULL DEFAULT '',sent_at TEXT,created_at TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS rsvps (slug TEXT PRIMARY KEY REFERENCES guests(slug) ON DELETE CASCADE,answer TEXT NOT NULL CHECK(answer IN ('yes','no')),people INTEGER NOT NULL CHECK(people BETWEEN 0 AND 50),note TEXT NOT NULL DEFAULT '',updated_at TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS administrators (id INTEGER PRIMARY KEY CHECK(id=1),username TEXT NOT NULL,password_hash TEXT NOT NULL);
@@ -36,6 +37,22 @@ export function openDatabase(directory, root) {
 }
 export async function getConfig(db){return JSON.parse((await db.prepare('SELECT json FROM settings WHERE id=1').get()).json)}
 export async function setConfig(db,c){await db.prepare('UPDATE settings SET json=? WHERE id=1').run(JSON.stringify(c))}
-export async function transaction(db,fn){if(db.transaction)return db.transaction(fn);db.exec('BEGIN IMMEDIATE');try{const value=await fn();db.exec('COMMIT');return value}catch(e){db.exec('ROLLBACK');throw e}}
+const pendingTransactions=new WeakMap();
+export async function transaction(db,fn){
+ if(db.transaction)return db.transaction(fn);
+ const previous=pendingTransactions.get(db);
+ let release;
+ const pending=new Promise(resolve=>{release=resolve});
+ pendingTransactions.set(db,pending);
+ try{
+  await previous;
+  db.exec('BEGIN IMMEDIATE');
+  try{const value=await fn();db.exec('COMMIT');return value}
+  catch(error){db.exec('ROLLBACK');throw error}
+ }finally{
+  release();
+  if(pendingTransactions.get(db)===pending)pendingTransactions.delete(db);
+ }
+}
 
 export async function openConfiguredDatabase(directory,root,env){if(env.DATABASE_URL){const {openPostgres}=await import('./postgres.js');return openPostgres(env.DATABASE_URL,root)}if(env.VERCEL)throw Error('Configure DATABASE_URL com um PostgreSQL persistente antes de publicar.');return openDatabase(directory,root)}

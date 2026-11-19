@@ -4395,6 +4395,169 @@ footer:after {
     cursor: not-allowed
 }
 
+.admin.wedding-panel {
+    max-width: 1440px;
+    padding: clamp(12px, 3vw, 36px);
+    color: #26382e;
+    font-family: "DM Sans", system-ui, sans-serif;
+}
+
+.wedding-panel .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: clamp(18px, 3vw, 36px);
+    border-radius: 24px;
+    color: #fffaf0;
+    background: linear-gradient(115deg, #203a30, #41614b);
+}
+
+.panel-brand, .panel-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.panel-brand img {
+    width: 52px;
+    height: 58px;
+    object-fit: contain;
+}
+
+.wedding-panel .panel-brand h1 {
+    margin: 2px 0 0;
+    color: inherit;
+    font-size: clamp(1.8rem, 4vw, 3.2rem);
+    line-height: 1.1;
+}
+
+.wedding-panel .panel-header a,
+.wedding-panel .panel-header button.outline {
+    color: inherit;
+}
+
+.wedding-panel .panel-header button.outline {
+    border: 1px solid #b4c6b1;
+    background: transparent;
+}
+
+.panel-layout {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.wedding-panel .admin-tabs, .panel-workspace {
+    margin: 0;
+    border: 1px solid #dce4d7;
+    border-radius: 18px;
+    background: #fffefa;
+}
+
+.wedding-panel .admin-tabs {
+    display: grid;
+    gap: 5px;
+    padding: 10px;
+}
+
+.wedding-panel .admin-tabs button {
+    margin: 0;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: transparent;
+    color: #26382e;
+    box-shadow: none;
+    text-align: left;
+    text-transform: none;
+    letter-spacing: normal;
+    white-space: nowrap;
+}
+
+.wedding-panel .admin-tabs button:hover,
+.wedding-panel .admin-tabs button[aria-current] {
+    background: #e4eddf;
+    color: #233d2d;
+}
+
+.panel-workspace {
+    min-width: 0;
+    padding: clamp(14px, 3vw, 32px);
+}
+
+.wedding-panel #panelStatus:empty {
+    margin: 0;
+    min-height: 0;
+}
+
+.wedding-panel .admin-stats > div {
+    border: 1px solid #dce4d7;
+    border-radius: 14px;
+    background: #f5f8f0;
+}
+
+.wedding-panel .savebar[hidden] {
+    display: none;
+}
+
+.checkout-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 26px;
+    padding: 16px 20px;
+    border: 1px solid #c8dddf;
+    border-radius: 14px;
+    background: #edf7f7;
+}
+
+.checkout-card h2 {
+    margin: 0 0 4px;
+    font-size: 1.4rem;
+    color: #203a30;
+}
+
+.checkout-status {
+    color: #315752;
+    font-size: .88rem;
+    font-weight: 650;
+}
+
+.checkout-status[data-mode="test"] {
+    color: #765112;
+}
+
+.wedding-panel:has(.checkout-status:not([data-mode="none"])) .legacy-payment {
+    display: none;
+}
+
+.admin:has(#loginForm) {
+    max-width: 520px;
+    margin: clamp(25px, 8vh, 80px) auto;
+    padding: clamp(20px, 5vw, 42px);
+    border: 1px solid #dce4d7;
+    border-radius: 24px;
+    background: #fffefa;
+    box-shadow: 0 16px 50px #203a301a;
+}
+
+@media (max-width: 760px) {
+    .panel-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .wedding-panel .admin-tabs {
+        display: flex;
+        overflow-x: auto;
+    }
+}
+
 @media(max-width:700px) {
     .rsvp .actions {
         max-width: 360px;

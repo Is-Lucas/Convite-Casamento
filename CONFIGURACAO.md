@@ -152,7 +152,8 @@ João e Ana;2;
 
 - Compartilhe cada link apenas com o convidado correspondente. O código aleatório torna difícil adivinhar outros convites, mas quem recebe ou encaminha um link tem acesso à confirmação daquele convite.
 - Não coloque senha, `SETUP_KEY`, banco ou backups no GitHub. `.gitignore` já exclui esses arquivos.
-- Em produção, o cookie da sessão tem `HttpOnly`, `SameSite=Strict` e `Secure`; expira em 12 horas. Alterações exigem o domínio exato de `APP_URL`.
+- Em produção, o cookie da sessão tem `HttpOnly`, `SameSite=Strict` e `Secure` e expira em 12 horas. Alterações exigem o domínio exato de `APP_URL`.
+- A chave `SETUP_KEY` deve ter pelo menos 24 caracteres aleatórios em produção e serve para criar a primeira conta. Para criar outras contas, entre no painel e use **Criar outro acesso**.
 - O login tem limite de tentativas. Para este servidor único atrás do proxy da hospedagem, a contagem é conservadora pelo endereço da conexão; depois de muitas tentativas, aguarde 15 minutos.
 - Guarde a senha num lugar seguro. Para recuperar, no terminal do servidor (ou **Shell** do Render), execute `npm run reset-password`. A nova senha é digitada de forma oculta e todas as sessões antigas são encerradas.
 - Para criar um backup consistente, execute `npm run backup`. Ele inclui uma cópia SQLite e as fotos enviadas em `DATA_DIR/backups/DATA-HORARIO`.
