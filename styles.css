@@ -4671,18 +4671,19 @@ footer:after {
 
 /* Public page adapted from the couple's reference. The wax opening keeps its own styles. */
 .wedding-reference {
-    --reference-ink: #2b2b2b;
+    --reference-ink: #4d6048;
     --reference-muted: #5e5a57;
-    --reference-purple: #5b3f8c;
-    --reference-lilac: #f6f1fa;
+    --reference-olive: #4d6048;
+    --reference-sage: #edf1e8;
     --reference-cream: #fbf8f4;
     --reference-pink: #fbe3ea;
     --reference-peach: #fdefe4;
     --reference-blue: #e4e8f8;
-    --reference-line: #e5ddee;
+    --reference-line: #d9e1d3;
     --reference-gutter: clamp(16px, 4vw, 24px);
     background: #fff;
     color: var(--reference-ink);
+    --reference-serif: 'Cormorant Garamond', Georgia, serif;
     font-family: Montserrat, sans-serif;
 }
 .wedding-reference :is(main > section, footer) {
@@ -4732,12 +4733,13 @@ footer:after {
 .wedding-reference :is(p, dt, .note) { color: var(--reference-muted); }
 .wedding-reference .reference-kicker {
     margin: 0;
-    font-size: .75rem;
-    font-weight: 500;
-    letter-spacing: .25em;
+    font-family: var(--reference-serif);
+    font-size: .9rem;
+    font-weight: 600;
+    letter-spacing: .18em;
     line-height: 1.6;
     text-transform: uppercase;
-    color: var(--reference-purple);
+    color: var(--reference-olive);
 }
 .wedding-reference .hero h1 {
     width: min(100%, 560px);
@@ -4750,12 +4752,12 @@ footer:after {
 }
 .wedding-reference .hero p { margin: 0; }
 .wedding-reference .hero .reference-date {
-    font: clamp(1.4rem, 4vw, 1.875rem)/1.2 'Cormorant Garamond', serif;
-    letter-spacing: .11em;
+    font: clamp(1.4rem, 4vw, 1.875rem)/1.2 var(--reference-serif);
+    letter-spacing: .18em;
     color: var(--reference-ink);
 }
 .wedding-reference .hero .welcome {
-    font: italic clamp(1.125rem, 3vw, 1.375rem)/1.35 'Cormorant Garamond', serif;
+    font: italic clamp(1.125rem, 3vw, 1.375rem)/1.35 var(--reference-serif);
 }
 .wedding-reference .hero .countdown {
     width: min(100%, 294px);
@@ -4773,7 +4775,7 @@ footer:after {
 }
 .wedding-reference .hero .countdown b {
     color: var(--reference-ink);
-    font: 600 clamp(1.65rem, 4vw, 2.125rem)/1 'Cormorant Garamond', serif;
+    font: 600 clamp(1.65rem, 4vw, 2.125rem)/1 var(--reference-serif);
 }
 .wedding-reference .hero .countdown span {
     color: var(--reference-muted);
@@ -4788,12 +4790,14 @@ footer:after {
 }
 .wedding-reference :is(h2, .section-head h2) {
     margin: .2em 0 .35em;
-    font: 500 clamp(2rem, 4vw, 2.75rem)/1.04 'Cormorant Garamond', serif;
+    font: 500 clamp(2rem, 4vw, 2.75rem)/1.04 var(--reference-serif);
     color: var(--reference-ink);
+    letter-spacing: .1em;
+    text-transform: uppercase;
 }
 .wedding-reference .section-head p { margin-inline: auto; }
 .wedding-reference :is(.reference-story, .rsvp) { background: var(--reference-cream); }
-.wedding-reference .reference-coincidences { background: var(--reference-lilac); }
+.wedding-reference .reference-coincidences { background: var(--reference-sage); }
 .reference-facts,
 .reference-photos,
 .reference-seven,
@@ -4815,7 +4819,7 @@ footer:after {
     text-align: center;
 }
 .reference-facts dt { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; }
-.reference-facts dd { margin: 0; font: 500 1.6rem/1.05 'Cormorant Garamond', serif; }
+.reference-facts dd { margin: 0; font: 500 1.6rem/1.05 var(--reference-serif); }
 .wedding-reference .story-body {
     max-width: 690px;
     margin: 30px auto 0;
@@ -4831,7 +4835,7 @@ footer:after {
 }
 .wedding-reference .photo-timeline li {
     color: var(--reference-ink);
-    background: var(--reference-lilac);
+    background: var(--reference-sage);
 }
 .reference-photos { margin-top: 24px; }
 .wedding-reference .reference-photos button {
@@ -4840,10 +4844,10 @@ footer:after {
     min-width: 0;
     height: auto;
     padding: 0;
-    border: 0;
+    border: 2px solid var(--reference-line);
     border-radius: 20px;
     overflow: hidden;
-    background: var(--reference-lilac);
+    background: var(--reference-sage);
 }
 .reference-photos img {
     display: block;
@@ -4860,7 +4864,7 @@ footer:after {
     background: var(--reference-pink);
 }
 .reference-seven details:nth-child(4n + 2) { background: var(--reference-peach); }
-.reference-seven details:nth-child(4n + 3) { background: #eee6f7; }
+.reference-seven details:nth-child(4n + 3) { background: #e4ebde; }
 .reference-seven details:nth-child(4n + 4) { background: var(--reference-blue); }
 .reference-seven details[open] { background: #fff; }
 .reference-seven summary {
@@ -4868,8 +4872,8 @@ footer:after {
     cursor: pointer;
     list-style: none;
     text-align: center;
-    color: var(--reference-purple);
-    font: 500 2.25rem/1 'Cormorant Garamond', serif;
+    color: var(--reference-olive);
+    font: 500 2.25rem/1 var(--reference-serif);
 }
 .reference-seven summary::-webkit-details-marker { display: none; }
 .reference-seven summary span {
@@ -4887,7 +4891,7 @@ footer:after {
     min-width: 0;
     padding: clamp(20px, 4vw, 36px);
     border-radius: 24px;
-    background: var(--reference-lilac);
+    background: var(--reference-sage);
 }
 .wedding-reference .venue .reference-attire { background: var(--reference-peach); }
 .wedding-reference .venue p { max-width: 100%; }
@@ -4903,16 +4907,16 @@ footer:after {
     background: #fff;
 }
 .wedding-reference .rsvp-fields :is(input, textarea, select) {
-    border: 1px solid #d6cbdc;
+    border: 1px solid #b8c7b2;
     border-radius: 10px;
     background: #fff;
 }
 .wedding-reference :is(.hero .button, .venue .button, .venue button, .rsvp button[data-rsvp], .gift .button, .gift button) {
     min-height: 44px;
     padding: 10px 16px;
-    border: 1px solid var(--reference-purple);
+    border: 1px solid var(--reference-olive);
     border-radius: 99px;
-    background: var(--reference-purple);
+    background: var(--reference-olive);
     color: #fff;
     font-size: .78rem;
     font-weight: 500;
@@ -4923,11 +4927,11 @@ footer:after {
 .wedding-reference .hero .button::before { display: none; }
 .wedding-reference :is(.venue .outline, .rsvp button[data-rsvp="no"].outline) {
     background: #fff;
-    color: var(--reference-purple);
-    border-color: var(--reference-purple);
+    color: var(--reference-olive);
+    border-color: var(--reference-olive);
 }
 .wedding-reference :is(button, a, summary):focus-visible {
-    outline: 2px solid var(--reference-purple);
+    outline: 2px solid var(--reference-olive);
     outline-offset: 3px;
 }
 .wedding-reference .gift-grid { max-width: 1080px; }
@@ -4945,10 +4949,10 @@ footer:after {
     box-shadow: none;
     text-align: left;
 }
-.wedding-reference .reference-gift-categories .gift:nth-child(1) { background: var(--reference-lilac); }
+.wedding-reference .reference-gift-categories .gift:nth-child(1) { background: var(--reference-sage); }
 .wedding-reference .reference-gift-categories .gift:nth-child(2) { background: var(--reference-pink); }
 .wedding-reference .reference-gift-categories .gift:nth-child(3) { background: var(--reference-peach); }
-.wedding-reference .gift h3 { margin: 0; font: 500 1.8rem/1.1 'Cormorant Garamond', serif; color: var(--reference-ink); }
+.wedding-reference .gift h3 { margin: 0; font: 500 1.8rem/1.1 var(--reference-serif); color: var(--reference-ink); }
 .wedding-reference .gift p { margin: 0; }
 .wedding-reference .gift :is(button, a) { margin-top: auto; }
 .wedding-reference footer {
@@ -4965,8 +4969,8 @@ footer:after {
     gap: 14px;
 }
 .reference-footer-content img { width: min(100%, 360px); height: auto; }
-.reference-footer-content p { margin: 0; font: 500 1.5rem 'Cormorant Garamond', serif; }
-.reference-footer-content a { color: var(--reference-purple); }
+.reference-footer-content p { margin: 0; font: 500 1.5rem var(--reference-serif); }
+.reference-footer-content a { color: var(--reference-olive); }
 @media (max-width: 700px) {
     .wedding-reference .venue .split { grid-template-columns: minmax(0, 1fr); }
     .wedding-reference .reference-flowers { max-width: 24%; opacity: .78; }
