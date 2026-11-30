@@ -4844,10 +4844,10 @@ footer:after {
     min-width: 0;
     height: auto;
     padding: 0;
-    border: 2px solid var(--reference-line);
+    border: 0;
     border-radius: 20px;
     overflow: hidden;
-    background: var(--reference-sage);
+    background: transparent;
 }
 .reference-photos img {
     display: block;
