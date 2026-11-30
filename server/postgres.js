@@ -17,8 +17,19 @@ export function createPostgresAdapter(pool){
   async close(){await pool.end()}
  };
 }
+async function getPoolConfig(connectionString){
+ const url = new URL(connectionString);
+ if (!/^[a-z0-9-]+\.pooler\.supabase\.com$/i.test(url.hostname)) return {connectionString};
+ const response = await fetch('https://supabase.com/prod-ca-2021.crt', {signal: AbortSignal.timeout(5000)});
+ if (!response.ok) throw new Error('Não foi possível carregar o certificado do Supabase.');
+ const ca = await response.text();
+ if (!ca.includes('-----BEGIN CERTIFICATE-----')) throw new Error('Certificado do Supabase inválido.');
+ for (const key of ['sslmode', 'sslrootcert', 'sslcert', 'sslkey', 'ssl']) url.searchParams.delete(key);
+ return {connectionString: url.toString(), ssl: {ca, rejectUnauthorized: true}};
+}
+
 export async function openPostgres(connectionString,root){
- const pool=new Pool({connectionString,max:3,idleTimeoutMillis:10000,connectionTimeoutMillis:15000});
+ const pool=new Pool({...await getPoolConfig(connectionString),max:3,idleTimeoutMillis:10000,connectionTimeoutMillis:15000});
  pool.on('error',error=>console.error('PostgreSQL: connection unavailable',error.code||''));
  try{
   const schema=await readFile(new URL('./postgres-schema.sql',import.meta.url),'utf8');await pool.query(schema);
