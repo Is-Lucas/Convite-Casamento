@@ -35,7 +35,22 @@ export function openDatabase(directory, root) {
  }
  return db;
 }
-export async function getConfig(db){return JSON.parse((await db.prepare('SELECT json FROM settings WHERE id=1').get()).json)}
+const originalCopy = {
+ story: 'Há histórias que são feitas de grandes acontecimentos. A nossa também é feita dos pequenos: estar perto, escolher caminhar juntos e encontrar no outro um lugar para chamar de lar.\n\nAgora, um novo capítulo nos espera. No dia 10 de abril de 2027, vamos celebrar o nosso sim com quem faz parte da nossa vida. E queremos você ao nosso lado.\n\nCom amor, Luisa & Gabriel',
+ dressTitle: 'Esporte fino · ao ar livre',
+ dress: 'Elegância com naturalidade. Vestidos fluidos, conjuntos leves, camisas e alfaiataria em tecidos confortáveis combinam com uma celebração no campo.',
+};
+export async function getConfig(db) {
+ const config = JSON.parse((await db.prepare('SELECT json FROM settings WHERE id=1').get()).json);
+ for (const key of Object.keys(originalCopy)) {
+  if (config[key] === originalCopy[key]) config[key] = initial[key];
+ }
+ const freeGift = config.gifts.find(gift => gift.free);
+ if (freeGift && !config.gifts.some(gift => gift.id === "lua-de-mel")) {
+  config.gifts.push({ ...freeGift, id: "lua-de-mel", name: "Nossa lua de mel", description: "", emoji: "🌙", photo: "" });
+ }
+ return config;
+}
 export async function setConfig(db,c){await db.prepare('UPDATE settings SET json=? WHERE id=1').run(JSON.stringify(c))}
 const pendingTransactions=new WeakMap();
 export async function transaction(db,fn){

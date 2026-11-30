@@ -15,21 +15,22 @@
 </head>
 
 <body class="locked">
-    <div class="intro" id="intro">
-        <div class="eyebrow">EXISTE UM LUGAR ONDE O AMOR FLORESCE</div>
-        <h1 class="portal-title">O nosso <em>para sempre.</em></h1>
-        <div class="envelope-stage"><div class="envelope garden-portal" id="envelope">
-          <div class="portal-glow"></div>
-          <div class="letter"><p class="eyebrow">Este caminho também é seu</p><p class="script guest" data-guest>Querido convidado</p><p class="script">Luisa & Gabriel</p><p class="portal-date">10 · 04 · 2027</p></div>
-          <div class="gate gate-left"><svg viewBox="0 0 180 360" fill="none" aria-hidden="true"><path d="M8 358V155C8 65 76 12 178 6V358M34 358V157C34 92 89 40 178 32M64 358V145M103 358V83M143 358V50M8 270H178M8 286H178M8 334H178"/><path d="M34 245Q118 200 143 104M64 230Q31 196 40 172Q76 184 64 230M102 185Q145 185 156 158Q121 150 102 185M130 140Q98 111 110 92Q141 106 130 140M34 306Q88 265 143 306Q88 348 34 306Z"/><circle cx="163" cy="253" r="6"/></svg></div><div class="gate gate-right"><svg viewBox="0 0 180 360" fill="none" aria-hidden="true"><path d="M8 358V155C8 65 76 12 178 6V358M34 358V157C34 92 89 40 178 32M64 358V145M103 358V83M143 358V50M8 270H178M8 286H178M8 334H178"/><path d="M34 245Q118 200 143 104M64 230Q31 196 40 172Q76 184 64 230M102 185Q145 185 156 158Q121 150 102 185M130 140Q98 111 110 92Q141 106 130 140M34 306Q88 265 143 306Q88 348 34 306Z"/><circle cx="163" cy="253" r="6"/></svg></div>
-          <button class="seal" id="seal" aria-label="Abrir o jardim de Luisa e Gabriel" aria-expanded="false"><img class="seal-crest" src="/imagens/casal/logoVerde.png" alt="" width="34" height="44"></button>
-        </div></div>
-        <button class="enter" id="enter">Descobrir o nosso jardim <span>↗</span></button>
-        <p class="hint" id="hint">Toque no monograma. O jardim espera por você.</p>
-        <div class="portal-foot">LUISA & GABRIEL <span>✦</span> 10 DE ABRIL DE 2027</div>
-    </div>
+    <section class="intro wax-opening" id="intro" role="dialog" aria-modal="true" aria-labelledby="openingTitle">
+        <h1 class="wax-title" id="openingTitle">Você recebeu um convite especial</h1>
+        <div class="wax-stage" id="waxStage">
+            <img class="wax-base" src="/imagens/decoracao/carta-base.jpg" alt="">
+            <span class="wax-flap">
+                <img class="wax-inside" src="/imagens/decoracao/carta-aba-interna.png" alt="">
+                <img class="wax-outside" src="/imagens/decoracao/carta-aba-selo.png" alt="">
+            </span>
+        </div>
+        <div class="wax-controls">
+            <button type="button" id="openingEnter" disabled>Abrir o convite</button>
+            <p id="hint" role="status"></p>
+        </div>
+    </section>
 
-    <div id="app"></div><button id="music" class="music" aria-label="Ligar música ambiente"
+    <div id="app" inert></div><button id="music" inert class="music" aria-label="Ligar música ambiente"
         aria-pressed="false">♫</button>
     <dialog id="modal"><button class="close" aria-label="Fechar">×</button>
         <div id="modalBody"></div>
