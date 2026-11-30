@@ -5053,3 +5053,30 @@ footer:after {
     }
 }
 @media (prefers-reduced-motion: reduce) { .wax-flap { transition: none; } }
+.wedding-reference .section-head::before {
+    content: none;
+    display: none;
+}
+
+.wedding-reference #local .reference-photos {
+    grid-template-columns: minmax(0, 1fr);
+    margin-inline: calc(-1 * var(--reference-gutter));
+}
+
+.wedding-reference #local .reference-wrap:has(.reference-photos) {
+    max-width: none;
+}
+
+.wedding-reference #local .reference-photos button {
+    border-radius: 0;
+}
+
+.wedding-reference #local .reference-photos button:not(:first-child) {
+    display: none;
+}
+
+.wedding-reference #local .reference-photos img {
+    height: clamp(240px, 52vw, 620px);
+    aspect-ratio: auto;
+    object-fit: cover;
+}
