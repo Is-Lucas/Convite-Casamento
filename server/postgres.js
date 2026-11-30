@@ -20,7 +20,7 @@ export function createPostgresAdapter(pool){
 async function getPoolConfig(connectionString){
  const url = new URL(connectionString);
  if (!/^[a-z0-9-]+\.pooler\.supabase\.com$/i.test(url.hostname)) return {connectionString};
- const response = await fetch('https://supabase.com/prod-ca-2021.crt', {signal: AbortSignal.timeout(5000)});
+ const response = await fetch('https://supabase.com/downloads/prod-ca-2021.crt', {signal: AbortSignal.timeout(5000)});
  if (!response.ok) throw new Error('Não foi possível carregar o certificado do Supabase.');
  const ca = await response.text();
  if (!ca.includes('-----BEGIN CERTIFICATE-----')) throw new Error('Certificado do Supabase inválido.');
