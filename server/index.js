@@ -16,6 +16,7 @@ const contentPolicy=[
  "img-src 'self' data: https:",
  "connect-src 'self'",
  "object-src 'none'",
+ "frame-src https://www.youtube-nocookie.com",
  "frame-ancestors 'none'",
  "base-uri 'none'",
  "form-action 'self'"
