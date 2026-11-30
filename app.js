@@ -219,7 +219,53 @@ function calendar() { const escapeIcs = s => s.replace(/\\/g, '\\\\').replace(/\
 function gift(i) { return guestFeatures.gift(i,config,guest,modal); }
 async function rsvp(answer,button) { return guestFeatures.rsvp(answer,button,guest,modal); }
 
-let audio, volume, timer; $('#music').onclick = async () => { if (audio) { await audio.close(); audio = null; clearInterval(timer); $('#music').setAttribute('aria-pressed', 'false'); $('#music').setAttribute('aria-label', 'Ligar música ambiente'); return } audio = new (window.AudioContext || window.webkitAudioContext)(); await audio.resume(); volume = audio.createGain(); volume.gain.value = .08; volume.connect(audio.destination); let n = 0; const notes = [261.63, 329.63, 392, 523.25, 440, 349.23, 293.66, 392]; const play = () => { if (!audio) return; const o = audio.createOscillator(), g = audio.createGain(); o.type = 'sine'; o.frequency.value = notes[n++ % notes.length]; g.gain.setValueAtTime(0, audio.currentTime); g.gain.linearRampToValueAtTime(.5, audio.currentTime + .08); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + 2.4); o.connect(g); g.connect(volume); o.start(); o.stop(audio.currentTime + 2.5) }; play(); timer = setInterval(play, 750); $('#music').setAttribute('aria-pressed', 'true'); $('#music').setAttribute('aria-label', 'Desligar música ambiente') };
+const musicButton = $('#music');
+let musicPanel;
+
+musicButton.onclick = () => {
+ if (musicPanel) {
+  musicPanel.remove();
+  musicPanel = null;
+  musicButton.setAttribute('aria-expanded', 'false');
+  musicButton.setAttribute('aria-pressed', 'false');
+  musicButton.setAttribute('aria-label', 'Ligar música ambiente');
+  return;
+ }
+
+ const videoId = 'IQavyVVJmvo';
+ musicPanel = document.createElement('section');
+ musicPanel.id = 'music-player';
+ musicPanel.setAttribute('aria-label', 'Música do convite');
+ Object.assign(musicPanel.style, {
+  position: 'fixed', right: '1rem', bottom: '5rem', zIndex: '1000',
+  width: 'min(22rem, calc(100vw - 2rem))', padding: '0.5rem',
+  boxSizing: 'border-box', background: '#fffaf2', color: '#393428',
+  borderRadius: '0.75rem', boxShadow: '0 0.5rem 2rem #0003'
+ });
+
+ const player = document.createElement('iframe');
+ player.title = 'Bondade de Deus — violino por Kalvert Richard';
+ player.src = 'https://www.youtube-nocookie.com/embed/' + videoId + '?autoplay=1&playsinline=1';
+ player.referrerPolicy = 'strict-origin-when-cross-origin';
+ player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+ player.allowFullscreen = true;
+ Object.assign(player.style, {display: 'block', width: '100%', height: '200px', border: '0'});
+
+ const fallback = document.createElement('a');
+ fallback.href = 'https://www.youtube.com/watch?v=' + videoId;
+ fallback.target = '_blank';
+ fallback.rel = 'noopener noreferrer';
+ fallback.textContent = 'Ouvir no YouTube';
+ Object.assign(fallback.style, {display: 'block', padding: '0.35rem 0.25rem 0', fontSize: '0.85rem'});
+
+ musicPanel.append(player, fallback);
+ musicButton.before(musicPanel);
+ musicButton.setAttribute('aria-expanded', 'true');
+ musicButton.setAttribute('aria-pressed', 'true');
+ musicButton.setAttribute('aria-label', 'Fechar player e parar a música');
+};
+musicButton.setAttribute('aria-controls', 'music-player');
+musicButton.setAttribute('aria-expanded', 'false');
 async function admin() { closeOpening(); $('#music').remove(); const panel = await import('/admin.js'); await panel.start(); }
 const siteReady = boot();
 if (!/^\/admin\/?$/.test(location.pathname) && !location.pathname.startsWith('/obrigado/')) {
