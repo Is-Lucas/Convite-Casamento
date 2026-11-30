@@ -4911,7 +4911,7 @@ footer:after {
     border-radius: 10px;
     background: #fff;
 }
-.wedding-reference :is(.hero .button, .venue .button, .venue button, .rsvp button[data-rsvp], .gift .button, .gift button) {
+.wedding-reference :is(.hero .button, .venue .button, .venue button:not(.reference-photos button), .rsvp button[data-rsvp], .gift .button, .gift button) {
     min-height: 44px;
     padding: 10px 16px;
     border: 1px solid var(--reference-olive);
@@ -5020,6 +5020,7 @@ footer:after {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
 }
 .wedding-reference .reference-photos button { border-radius: 8px; }
+.wedding-reference .venue .reference-photos button { border-radius: 99px; }
 #momentos .reference-photos img { aspect-ratio: 3 / 4; object-position: 50% 42%; }
 .wedding-reference .reference-seven {
     display: block;
