@@ -5024,6 +5024,8 @@ footer:after {
 }
 .wedding-reference .reference-photos button { border-radius: 8px; }
 #momentos .reference-photos img { aspect-ratio: 3 / 4; object-position: 50% 42%; }
+#historia .reference-photos img[src^="/imagens/ensaio/"] { aspect-ratio: 2 / 3; }
+#momentos .reference-photos img[src^="/imagens/ensaio/"] { aspect-ratio: 3 / 2; object-position: center; }
 .wedding-reference .reference-seven {
     display: block;
     max-width: 760px;
