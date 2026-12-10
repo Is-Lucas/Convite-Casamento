@@ -156,6 +156,21 @@ function photoTimeline() {
   '<li><time datetime="' + date + '">' + label + '</time><strong>' + title + '</strong></li>'
  ).join('') + '</ol>';
 }
+const storyPhotos = [1, 2, 3].map(number => ({ url: `/imagens/ensaio/historia-${number}.jpg` }));
+const galleryPhotos = [2, 3, 4, 5].map(number => ({ url: `/imagens/ensaio/topo-${number}.jpg` }));
+const defaultHeroPhoto = '/imagens/ensaio/topo-1.jpg';
+const previousHeroPhotos = [
+ '/imagens/casal/1e0b6c27-d18f-4551-ac5f-25119d8e8bbc.jpg',
+ '/imagens/casal/d87ea839-c15a-45c6-9740-6b661157b9ab.jpg'
+];
+
+function coupleGallery(photos, startIndex = 0) {
+ if (!photos.length) return '';
+ return `<div class="reference-photos">${photos.map((photo, index) => `
+  <button type="button" data-couple="${startIndex + index}" aria-label="Ampliar foto ${index + 1} do casal">
+   <img src="${esc(photo.url)}" alt="${esc(photo.alt || 'Luisa e Gabriel juntos')}" loading="lazy">
+  </button>`).join('')}</div>`;
+}
 function render() {
  const c = config;
  const date = new Date(c.date);
@@ -182,10 +197,10 @@ function render() {
   'Nossas mães se formaram na mesma faculdade e trabalharam na mesma área.',
   'Nossas avós por parte de mãe fazem aniversário no mesmo dia e têm a mesma idade.',
  ];
- const couplePhotos = c.couplePhotos || [];
- const portrait = '/imagens/casal/d87ea839-c15a-45c6-9740-6b661157b9ab.jpg';
- const previousDefault = '/imagens/casal/1e0b6c27-d18f-4551-ac5f-25119d8e8bbc.jpg';
- const heroPhoto = c.heroPhoto && c.heroPhoto !== previousDefault ? c.heroPhoto : portrait;
+ const customPhotos = (c.couplePhotos || []).filter(photo => !photo.url.startsWith('/imagens/casal/'));
+ const momentPhotos = [...galleryPhotos, ...customPhotos];
+ const couplePhotos = [...storyPhotos, ...momentPhotos];
+ const heroPhoto = c.heroPhoto && !previousHeroPhotos.includes(c.heroPhoto) ? c.heroPhoto : defaultHeroPhoto;
  const customGift = c.gifts.findIndex(gift => gift.free && gift.id !== 'lua-de-mel');
  const otherGifts = c.gifts.map((gift, index) => ({ gift, index }))
   .filter(({ gift, index }) => index !== customGift && gift.id !== 'lua-de-mel');
@@ -210,16 +225,14 @@ function render() {
      <div class="section-head"><p class="reference-kicker">Nossa história</p><h2>Nós em poucas palavras</h2></div>
      <dl class="reference-facts">${context.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
      <p class="story-body">${esc(c.story)}</p>
+     ${coupleGallery(storyPhotos)}
     </div>
    </section>
    <section id="momentos">
     <div class="reference-wrap">
      <div class="section-head"><p class="reference-kicker">Momentos</p><h2>Do primeiro gelato ao altar</h2></div>
      ${photoTimeline()}
-     ${couplePhotos.length ? `<div class="reference-photos">${couplePhotos.map((photo, index) => `
-      <button type="button" data-couple="${index}" aria-label="Ampliar foto ${index + 1} do casal">
-       <img src="${esc(photo.url)}" alt="${esc(photo.alt || 'Luisa e Gabriel juntos')}" loading="lazy">
-      </button>`).join('')}</div>` : ''}
+     ${coupleGallery(momentPhotos, storyPhotos.length)}
     </div>
    </section>
    <section class="reference-coincidences">
