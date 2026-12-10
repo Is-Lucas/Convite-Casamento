@@ -159,6 +159,11 @@ function photoTimeline() {
 const storyPhotos = [1, 2].map(number => ({ url: `/imagens/ensaio/historia-${number}.jpg` }));
 const galleryPhotos = [2, 3, 4, 5].map(number => ({ url: `/imagens/ensaio/topo-${number}.jpg` }));
 const defaultHeroPhoto = '/imagens/ensaio/topo-1.jpg';
+const defaultVenuePhoto = {
+ url: '/imagens/rancho/espaco.jpg',
+ alt: 'Espaço Rancho Sempre Viva'
+};
+const previousVenuePhoto = 'https://cdn0.casamentos.com.br/vendor/5565/3_2/1280/jpg/cerimonial08_13_255565-164762550198530.jpeg';
 const previousHeroPhotos = [
  '/imagens/casal/1e0b6c27-d18f-4551-ac5f-25119d8e8bbc.jpg',
  '/imagens/casal/d87ea839-c15a-45c6-9740-6b661157b9ab.jpg'
@@ -201,6 +206,9 @@ function render() {
  const momentPhotos = [...customPhotos, ...galleryPhotos].slice(0, galleryPhotos.length);
  const couplePhotos = [...storyPhotos, ...momentPhotos];
  const heroPhoto = c.heroPhoto && !previousHeroPhotos.includes(c.heroPhoto) ? c.heroPhoto : defaultHeroPhoto;
+ const configuredVenuePhoto = c.photos[0];
+ const venuePhoto = configuredVenuePhoto && configuredVenuePhoto.url !== previousVenuePhoto
+  ? configuredVenuePhoto : defaultVenuePhoto;
  const customGift = c.gifts.findIndex(gift => gift.free && gift.id !== 'lua-de-mel');
  const otherGifts = c.gifts.map((gift, index) => ({ gift, index }))
   .filter(({ gift, index }) => index !== customGift && gift.id !== 'lua-de-mel');
@@ -249,7 +257,7 @@ function render() {
        <h2>${esc(dateLabel)} · ${esc(timeLabel)}</h2>
        <h3>${esc(c.venue)}</h3>
        <p>${address}</p>
-       ${c.photos[0] ? `<div class="reference-photos"><button type="button" data-photo="0" aria-label="Ampliar foto do local"><img src="${esc(c.photos[0].url)}" alt="${esc(c.photos[0].alt || 'Ambiente do Rancho Sempre Viva')}" loading="lazy"></button></div>` : ''}
+       <div class="reference-photos"><button type="button" data-photo aria-label="Ampliar foto do local"><img src="${esc(venuePhoto.url)}" alt="${esc(venuePhoto.alt || 'Ambiente do Rancho Sempre Viva')}" loading="lazy"></button></div>
        <p>Pedimos, com carinho, que você chegue às 14h para se acomodar sem correria e não perder a entrada da noiva. A celebração vai até as 20h30.</p>
        <div class="actions">
         <a class="button" href="${esc(c.map)}" target="_blank" rel="noopener">Abrir no Google Maps</a>
@@ -313,10 +321,9 @@ function render() {
   const photo = couplePhotos[Number(button.dataset.couple)];
   modal(`<img src="${esc(photo.url)}" alt="${esc(photo.alt || 'Luisa e Gabriel juntos')}">`);
  });
- document.querySelectorAll('[data-photo]').forEach(button => button.onclick = () => {
-  const photo = c.photos[Number(button.dataset.photo)];
-  modal(`<img src="${esc(photo.url)}" alt="${esc(photo.alt || 'Ambiente do Rancho Sempre Viva')}">`);
- });
+ $('[data-photo]').onclick = () => {
+  modal(`<img src="${esc(venuePhoto.url)}" alt="${esc(venuePhoto.alt || 'Ambiente do Rancho Sempre Viva')}">`);
+ };
  document.querySelectorAll('[data-gift]').forEach(button => button.onclick = () => gift(Number(button.dataset.gift)));
  document.querySelectorAll('[data-rsvp]').forEach(button => button.onclick = () => rsvp(button.dataset.rsvp, button));
  $('#calendar').onclick = calendar;
