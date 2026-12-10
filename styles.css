@@ -4745,6 +4745,9 @@ footer:after {
     width: min(100%, 560px);
     margin: 0;
 }
+.wedding-reference .hero h1[tabindex="-1"]:focus {
+    outline: none;
+}
 .wedding-reference .hero h1 img {
     display: block;
     width: 100%;
@@ -5020,7 +5023,6 @@ footer:after {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
 }
 .wedding-reference .reference-photos button { border-radius: 8px; }
-.wedding-reference .venue .reference-photos button { border-radius: 99px; }
 #momentos .reference-photos img { aspect-ratio: 3 / 4; object-position: 50% 42%; }
 .wedding-reference .reference-seven {
     display: block;
@@ -5058,25 +5060,63 @@ footer:after {
     display: none;
 }
 
-.wedding-reference #local .reference-photos {
+.wedding-reference .reference-event .reference-photos {
     grid-template-columns: minmax(0, 1fr);
-    margin-inline: calc(-1 * var(--reference-gutter));
+    margin: 16px 0;
 }
 
-.wedding-reference #local .reference-wrap:has(.reference-photos) {
-    max-width: none;
-}
-
-.wedding-reference #local .reference-photos button {
-    border-radius: 0;
-}
-
-.wedding-reference #local .reference-photos button:not(:first-child) {
-    display: none;
-}
-
-.wedding-reference #local .reference-photos img {
-    height: clamp(240px, 52vw, 620px);
-    aspect-ratio: auto;
+.wedding-reference .reference-event .reference-photos img {
+    aspect-ratio: 16 / 9;
     object-fit: cover;
 }
+
+/* Abertura do convite */
+#invitation-opening{color-scheme:light;--papel:#F5EFE4;--verde:#3F5B3A;--grafite:#2B2B28;--ew:420px;--eh:calc(var(--ew)*16/22)}
+#invitation-opening *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+#invitation-opening{position:fixed;inset:0;z-index:1000;background:var(--papel) url(/imagens/abertura/fundo.webp);background-size:512px;color:var(--verde);font:17px/1.5 "Cormorant Garamond",Georgia,serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#invitation-opening::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 90% 70% at 40% 25%,rgba(255,253,248,.45),rgba(255,253,248,0) 70%),radial-gradient(ellipse 120% 90% at 50% 50%,rgba(0,0,0,0) 55%,rgba(110,92,60,.10))}
+#invitation-opening .stage{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,3.4vh,36px);padding:calc(env(safe-area-inset-top,0px) + 20px) max(5vw,16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) max(5vw,16px,env(safe-area-inset-left,0px))}
+#invitation-opening .opening-heading{text-align:center;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.6vh,14px)}
+#invitation-opening .opening-heading img{display:block;width:min(78vw,400px);height:auto}
+#invitation-opening .date{font:300 clamp(20px,3vw,26px)/1 "Cormorant Garamond",serif;letter-spacing:.32em;padding-left:.32em;color:var(--verde)}
+#invitation-opening .caps{font:400 12px/1.4 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.3em;text-transform:uppercase;color:var(--grafite)}
+#invitation-opening .hint{opacity:.75;padding-left:.3em;text-align:center}
+#invitation-opening .skip{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:max(10px,env(safe-area-inset-right,0px));background:none;border:0;padding:12px;cursor:pointer;opacity:.55;z-index:30}
+#invitation-opening .skip:hover{opacity:1}
+
+/* envelope */
+#invitation-opening .env{position:relative;width:var(--ew);height:var(--eh);perspective:calc(var(--ew)*3);cursor:pointer;flex:none}
+#invitation-opening .env>*{position:absolute;inset:0}
+#invitation-opening .back{z-index:1;border-radius:2px;background:linear-gradient(180deg,rgba(90,70,40,.10),rgba(90,70,40,.04)),url(/imagens/abertura/creme.webp);background-size:auto,256px;box-shadow:0 1px 1px rgba(80,64,40,.18),0 3px 6px -2px rgba(80,64,40,.16),0 calc(var(--ew)*.05) calc(var(--ew)*.08) calc(var(--ew)*-.045) rgba(80,64,40,.30)}
+#invitation-opening .liner{position:absolute;left:3%;width:94%;background:#FCFAF6 url(/imagens/abertura/forro.webp) no-repeat;background-size:100% auto}
+#invitation-opening .back .liner{top:0;height:86%;background-position:0 calc(var(--ew)*-.94*1346/1158*10.5/24.5)}
+#invitation-opening .back .liner::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(80,64,40,.14),rgba(80,64,40,.02) 40%)}
+#invitation-opening .envelope-letter{z-index:3;inset:auto;left:2.27%;top:3.2%;width:95.45%;height:93.75%}
+#invitation-opening .envelope-letter img{display:block;width:100%;height:100%;border-radius:1px;box-shadow:0 0 0 .5px rgba(80,64,40,.15),0 1px 2px rgba(80,64,40,.18)}
+#invitation-opening .envelope-flap{z-index:6;transform-origin:50% 0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+#invitation-opening .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#invitation-opening .face.out{background:linear-gradient(170deg,rgba(255,255,255,.22),rgba(255,255,255,0) 45%,rgba(90,70,40,.05)),url(/imagens/abertura/creme.webp);background-size:auto,256px;clip-path:polygon(0 0,100% 0,53.4% 64.6%,51.8% 67.6%,50% 68.6%,48.2% 67.6%,46.6% 64.6%)}
+#invitation-opening .face.in{transform:rotateX(180deg);background:linear-gradient(0deg,rgba(90,70,40,.08),rgba(90,70,40,0)),url(/imagens/abertura/creme.webp);background-size:auto,256px;clip-path:polygon(0 100%,100% 100%,53.4% 35.4%,51.8% 32.4%,50% 31.4%,48.2% 32.4%,46.6% 35.4%)}
+#invitation-opening .face.in .liner{top:0;height:100%;background-position:0 calc(var(--eh) - var(--ew)*.94*1346/1158*10.5/24.5);clip-path:polygon(0 100%,100% 100%,53.2% 39.5%,51.7% 36.6%,50% 35.6%,48.3% 36.6%,46.8% 39.5%)}
+#invitation-opening .shade{position:absolute;inset:0;background:#5a4630;opacity:0;pointer-events:none}
+#invitation-opening .face.in .shade{background:linear-gradient(0deg,#3d2f1d,#5a4630 60%)}
+#invitation-opening .sealwrap{position:absolute;left:50%;top:65%;width:calc(var(--ew)*.19);aspect-ratio:1;transform:translate(-50%,-50%) translateZ(.6px);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#invitation-opening .sealwrap::before{content:"";position:absolute;inset:4% 2% -2% 6%;border-radius:50%;background:radial-gradient(closest-side,rgba(70,52,28,.42),rgba(70,52,28,.18) 75%,rgba(70,52,28,0))}
+#invitation-opening .sealwrap img{position:relative;display:block;width:100%;height:100%}
+#invitation-opening .envelope-pocket{z-index:5;width:100%;height:100%;overflow:visible}
+#invitation-opening .fshadow{z-index:5;width:100%;height:100%;overflow:visible;pointer-events:none}
+#invitation-opening .env:focus-visible{outline:2px solid var(--verde);outline-offset:10px}
+
+/* convite aberto */
+#invitation-opening .final{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(20px,3.2vh,30px);overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 28px) max(4vw,14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 28px) max(4vw,14px,env(safe-area-inset-left,0px))}
+#invitation-opening .final[hidden]{display:none}
+#invitation-opening .card, #invitation-opening .fly{border-radius:1px;box-shadow:0 0 0 .5px rgba(80,64,40,.12),0 1px 1px rgba(80,64,40,.16),0 6px 10px -6px rgba(80,64,40,.22),0 28px 44px -26px rgba(80,64,40,.38)}
+#invitation-opening .card{display:block;width:min(100%,900px,max(220px,calc((100svh - 180px)*1.4097)));height:auto;aspect-ratio:1748/1240;flex:none}
+#invitation-opening .actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 28px;opacity:0}
+#invitation-opening .btn{border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 28px 0 calc(28px + .3em);border-radius:2px;background:var(--verde);color:#F5EFE4;text-decoration:none;transition:background .2s}
+#invitation-opening .btn.caps{color:#F5EFE4}
+#invitation-opening .btn:hover{background:#34502F}
+#invitation-opening .again{background:none;border:0;min-height:44px;padding:0 4px 0 calc(4px + .3em);cursor:pointer;border-bottom:1px solid rgba(43,43,40,.35)}
+#invitation-opening .btn:focus-visible, #invitation-opening .again:focus-visible, #invitation-opening .skip:focus-visible{outline:2px solid var(--verde);outline-offset:4px}
+#invitation-opening .fly{position:fixed;z-index:22;transform-origin:0 0}
+@media (max-width:600px){#invitation-opening .caps{font-size:11px;letter-spacing:.26em}}

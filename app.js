@@ -2,42 +2,143 @@ let guestFeatures;
 let config, guest = null, adminState; const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); const money = n => Number(n).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); async function api(path, options = {}) { const r = await fetch('/api/' + path, { ...options, headers: { 'Content-Type': 'application/json', ...options.headers } }); const data = await r.json(); if (!r.ok) throw Error(data.error || 'Não foi possível concluir. Tente novamente.'); return data } function modal(html) { $('#modalBody').innerHTML = html; $('#modal').showModal() } $('.close').onclick = () => $('#modal').close(); $('#modal').onclick = e => { if (e.target === $('#modal')) $('#modal').close() }; const send = (path, data) => api(path, { method: 'POST', body: JSON.stringify(data) }); const safeUrl = u => { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : '' } catch { return '' } };
 async function boot() { try { guestFeatures = await import('/guest-features.js'); config = await api('config'); if (/^\/admin\/?$/.test(location.pathname)) { await admin(); return } await findGuest(); render(); guestFeatures.applyLogoVariants(); if(location.pathname.startsWith('/obrigado/')) { closeOpening(); await guestFeatures.showThanks(modal); return; } return true; } catch (e) { const hint = $('#hint'); if(hint) hint.textContent = e.message; else $('#app').innerHTML = '<main class="admin"><h1>O nosso cantinho</h1><p role="alert">'+esc(e.message)+'</p><a class="button" href="/admin">Tentar novamente</a></main>'; } } async function findGuest() { guest = await guestFeatures.findGuest(); document.querySelectorAll('[data-guest]').forEach(e => e.textContent = guest?.name || 'Querido convidado'); }
 function closeOpening() {
- $('#intro')?.remove();
+ $('#invitation-opening')?.remove();
  $('#app').inert = false;
  $('#music').inert = false;
  document.body.classList.remove('locked');
 }
 function mountOpening(siteReady) {
- const stage = $('#waxStage');
- const enter = $('#openingEnter');
- const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
- enter.disabled = false;
- const enterSite = async () => {
-  stage.onclick = null;
-  enter.disabled = true;
-  stage.classList.add('is-opening');
-  const opening = reducedMotion ? Promise.resolve() : new Promise(resolve => setTimeout(resolve, 560));
-  const [ready] = await Promise.all([siteReady, opening]);
-  if (!ready) {
-   stage.classList.remove('is-opening');
-   enter.textContent = 'Recarregar o site';
-   enter.onclick = () => location.reload();
-   enter.disabled = false;
-   $('#hint').textContent = 'O site não conseguiu carregar. Tente recarregar.';
-   return;
-  }
-  if (!reducedMotion) {
-   $('#intro').classList.add('is-leaving');
-   await new Promise(resolve => setTimeout(resolve, 200));
-  }
-  closeOpening();
-  window.scrollTo(0, 0);
-  const heading = $('.hero h1');
-  heading.tabIndex = -1;
-  heading.focus({ preventScroll: true });
- };
- stage.onclick = enterSite;
- enter.onclick = enterSite;
+ const root = $('#invitation-opening');
+ const find = selector => root.querySelector(selector);
+ const enter = find('#entrar');
+ const env = find('#env'), flap = find('#flap'), letter = find('#letter'), fshadow = find('#fshadow');
+ const shadeOut = find('#shadeOut'), shadeIn = find('#shadeIn');
+ const intro = find('.opening-heading'), hint = find('#hint'), final = find('#final'), card = find('#card'), actions = find('#actions'), skip = find('#skip');
+ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const wait = ms => new Promise(r => setTimeout(r, ms));
+ const anim = (el, kf, o) => el.animate(kf, Object.assign({ fill: 'forwards' }, o));
+ let state = 'idle';
+ const resize = new AbortController();
+
+ function size() {
+   if (state !== 'idle') return;
+   const vw = innerWidth, vh = innerHeight;
+   const ew = Math.min(vw * 0.86, 560, Math.max(200, (vh - 270) * 22 / 16), (vh - 48) / 2 * 22 / 16);
+   root.style.setProperty('--ew', ew + 'px');
+   const u = (256 * 220 / ew).toFixed(2), pat = document.getElementById('paper');
+   pat.setAttribute('width', u); pat.setAttribute('height', u);
+   pat.firstElementChild.setAttribute('width', u); pat.firstElementChild.setAttribute('height', u);
+ }
+ size();
+ addEventListener('resize', size, { signal: resize.signal });
+
+ /* o envelope chega na mesa */
+ function arrive() {
+   if (reduce) return;
+   anim(env, [{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 1100, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'none' });
+   [intro, hint].forEach((e, i) => anim(e, [{ opacity: 0 }, { opacity: getComputedStyle(e).opacity }], { duration: 1200, delay: 250 + i * 500, fill: 'backwards' }));
+ }
+ arrive();
+
+ async function open() {
+   if (state !== 'idle') return;
+   if (reduce) return showFinal(false);
+   state = 'opening';
+   const r = env.getBoundingClientRect(), EH = r.height;
+   const shift = (innerHeight - 1.97 * EH) / 2 + 0.97 * EH - r.top;
+   [intro, hint, skip].forEach(e => anim(e, [{ opacity: getComputedStyle(e).opacity }, { opacity: 0 }], { duration: 500 }));
+
+   /* a aba descola do corpo: um pequeno levantar antes de abrir */
+   const T = 1500;
+   anim(flap, [
+     { transform: 'rotateX(0deg)' },
+     { transform: 'rotateX(9deg)', offset: .14, easing: 'cubic-bezier(.4,0,.6,1)' },
+     { transform: 'rotateX(6deg)', offset: .22, easing: 'cubic-bezier(.45,0,.25,1)' },
+     { transform: 'rotateX(180deg)' }
+   ], { duration: T, easing: 'linear' });
+   anim(fshadow, [{ opacity: 1 }, { opacity: .5, offset: .2 }, { opacity: 0, offset: .45 }, { opacity: 0 }], { duration: T });
+   anim(shadeOut, [{ opacity: 0 }, { opacity: .04, offset: .22 }, { opacity: .22, offset: .58 }, { opacity: .22 }], { duration: T });
+   anim(shadeIn, [{ opacity: .22 }, { opacity: .22, offset: .58 }, { opacity: 0 }], { duration: T });
+   setTimeout(() => { flap.style.zIndex = 2; }, T * 0.58);
+   anim(env, [{ transform: 'translateY(0)' }, { transform: `translateY(${shift}px)` }], { duration: 1300, delay: 250, easing: 'cubic-bezier(.45,0,.25,1)' });
+   await wait(T + 150);
+
+   /* o convite é puxado para fora, com o atrito do papel */
+   await anim(letter, [
+     { transform: 'translateY(0)' },
+     { transform: `translateY(${-0.12 * EH}px)`, offset: .16, easing: 'cubic-bezier(.3,0,.4,1)' },
+     { transform: `translateY(${-0.15 * EH}px)`, offset: .26, easing: 'cubic-bezier(.45,0,.2,1)' },
+     { transform: `translateY(${-0.99 * EH}px)` }
+   ], { duration: 1900, easing: 'linear' }).finished;
+   await wait(120);
+   await showFinal(true);
+ }
+
+ async function showFinal(fly) {
+   state = 'open';
+   final.hidden = false; card.style.visibility = 'hidden'; actions.style.opacity = 0;
+   const stage = env.parentNode;
+   if (fly) {
+     const from = letter.getBoundingClientRect(), to = card.getBoundingClientRect();
+     const c = document.createElement('img'); c.src = card.src; c.className = 'fly'; c.alt = '';
+     Object.assign(c.style, { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px' });
+     root.appendChild(c); letter.style.visibility = 'hidden';
+     const cur = getComputedStyle(env).transform;
+     anim(env, [{ transform: cur, opacity: 1 }, { transform: cur + ' translateY(60vh) rotate(-4deg)', opacity: 0 }], { duration: 1300, easing: 'cubic-bezier(.5,0,.75,.4)' });
+     const s = to.width / from.width, dx = to.left - from.left, dy = to.top - from.top;
+     await c.animate([
+       { transform: 'none' },
+       { transform: `translate(${dx * .55}px,${dy * .45 - 10}px) scale(${1 + (s - 1) * .55}) rotate(-.8deg)`, offset: .55 },
+       { transform: `translate(${dx}px,${dy}px) scale(${s})` }
+     ], { duration: 1400, easing: 'cubic-bezier(.35,0,.2,1)', fill: 'forwards' }).finished;
+     card.style.visibility = ''; c.remove();
+   } else if (!reduce) {
+     anim(stage, [{ opacity: 1 }, { opacity: 0 }], { duration: 450 });
+     anim(skip, [{ opacity: .55 }, { opacity: 0 }], { duration: 300 });
+     card.style.visibility = '';
+     anim(card, [{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: 'ease-out' });
+   }
+   card.style.visibility = '';
+   stage.style.visibility = 'hidden';
+   skip.style.visibility = 'hidden';
+   if (reduce) actions.style.opacity = '1';
+   else anim(actions, [{ opacity: 0 }, { opacity: 1 }], { duration: 800, delay: fly ? 150 : 450, easing: 'ease-out' });
+   enter.focus({ preventScroll: true });
+ }
+
+ function reset() {
+   root.getAnimations({ subtree: true }).forEach(a => a.cancel());
+   flap.style.zIndex = ''; letter.style.visibility = ''; card.style.visibility = '';
+   final.hidden = true;
+   env.parentNode.style.visibility = ''; skip.style.visibility = '';
+   state = 'idle'; size();
+ }
+
+ env.addEventListener('click', open);
+ env.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+ skip.addEventListener('click', () => { if (state === 'idle') showFinal(false); });
+ find('#again').addEventListener('click', () => {
+   reset();
+   arrive();
+   env.focus({ preventScroll: true });
+   setTimeout(open, reduce ? 0 : 1300);
+ });
+ enter.addEventListener('click', async () => {
+   enter.disabled = true;
+   if (!await siteReady) {
+     find('#openingStatus').textContent = 'O site não conseguiu carregar. Tente recarregar.';
+     enter.textContent = 'Recarregar o site';
+     enter.onclick = () => location.reload();
+     enter.disabled = false;
+     return;
+   }
+   resize.abort();
+   closeOpening();
+   window.scrollTo(0, 0);
+   const heading = $('.hero h1');
+   heading.tabIndex = -1;
+   heading.focus({ preventScroll: true });
+ });
 }
 function giftCategory(id, title, description, label) {
  const index = config.gifts.findIndex(gift => gift.free && (id ? gift.id === id : gift.id !== 'lua-de-mel'));
@@ -65,7 +166,7 @@ function render() {
  const openingDate = dateParts.filter(part => part.type !== 'literal').map(part => part.value).join(' · ');
  const address = 'Estr. Miná de Ouro, 3217 – Sapateiro, Embu-Guaçu – SP';
  const context = [
-  ['Onde', 'Na igreja'],
+  ['Onde nos conhecemos', 'Na igreja'],
   ['Primeiro encontro', 'Um gelato e 4 horas de conversa'],
   ['Nosso número', '7'],
   ['Ele', 'Gentil e cuidadoso'],
@@ -135,6 +236,7 @@ function render() {
        <h2>${esc(dateLabel)} · ${esc(timeLabel)}</h2>
        <h3>${esc(c.venue)}</h3>
        <p>${address}</p>
+       ${c.photos[0] ? `<div class="reference-photos"><button type="button" data-photo="0" aria-label="Ampliar foto do local"><img src="${esc(c.photos[0].url)}" alt="${esc(c.photos[0].alt || 'Ambiente do Rancho Sempre Viva')}" loading="lazy"></button></div>` : ''}
        <p>Pedimos, com carinho, que você chegue às 14h para se acomodar sem correria e não perder a entrada da noiva. A celebração vai até as 20h30.</p>
        <div class="actions">
         <a class="button" href="${esc(c.map)}" target="_blank" rel="noopener">Abrir no Google Maps</a>
@@ -152,7 +254,6 @@ function render() {
        <div class="palette">${c.colors.map(color => `<span class="swatch" style="background:${esc(color)}" title="${esc(color)}"></span>`).join('')}</div>
       </article>
      </div>
-     ${c.photos.length ? `<div class="reference-photos">${c.photos.map((photo, index) => `<button type="button" data-photo="${index}" aria-label="Ampliar foto ${index + 1} do rancho"><img src="${esc(photo.url)}" alt="${esc(photo.alt || 'Ambiente do Rancho Sempre Viva')}" loading="lazy"></button>`).join('')}</div>` : ''}
     </div>
    </section>
    <section class="rsvp" id="presenca">

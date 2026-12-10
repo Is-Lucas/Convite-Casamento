@@ -8,7 +8,7 @@
     <title>Luisa & Gabriel · 10.04.2027</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link
-        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Montserrat:wght@300;400;500;600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=IBM+Plex+Mono&family=Montserrat:wght@300;400;500;600&display=swap"
         rel="stylesheet">
 
     <link rel="stylesheet" href="/styles.css">
@@ -16,19 +16,56 @@
 </head>
 
 <body class="locked">
-    <section class="intro wax-opening" id="intro" role="dialog" aria-modal="true" aria-labelledby="openingTitle">
-        <h1 class="wax-title" id="openingTitle">Você recebeu um convite especial</h1>
-        <div class="wax-stage" id="waxStage">
-            <img class="wax-base" src="/imagens/decoracao/carta-base.jpg" alt="">
-            <span class="wax-flap">
-                <img class="wax-inside" src="/imagens/decoracao/carta-aba-interna.png" alt="">
-                <img class="wax-outside" src="/imagens/decoracao/carta-aba-selo.png" alt="">
-            </span>
+    <section id="invitation-opening" role="dialog" aria-modal="true" aria-label="Abertura do convite">
+        <div class="stage">
+          <header class="opening-heading">
+            <img src="/imagens/abertura/assinatura.webp" alt="Luisa e Gabriel" width="1000" height="193">
+            <p class="date">10 . 04 . 2027</p>
+          </header>
+
+          <div class="env" id="env" role="button" tabindex="0" aria-label="Abrir o convite">
+            <div class="back"><div class="liner"></div></div>
+            <div class="envelope-letter" id="letter"><img src="/imagens/abertura/convite.webp" alt=""></div>
+            <svg class="envelope-pocket" viewBox="0 0 220 160" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <pattern id="paper" patternUnits="userSpaceOnUse" width="100" height="100"><image href="/imagens/abertura/creme.webp" width="100" height="100"/></pattern>
+                <linearGradient id="gl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a4630" stop-opacity=".07"/><stop offset="1" stop-color="#5a4630" stop-opacity=".015"/></linearGradient>
+                <linearGradient id="gr" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#5a4630" stop-opacity=".09"/><stop offset="1" stop-color="#5a4630" stop-opacity=".02"/></linearGradient>
+                <linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#5a4630" stop-opacity=".04"/></linearGradient>
+                <filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx=".2" dy="-.3" stdDeviation=".9" flood-color="#4a3a22" flood-opacity=".2"/></filter>
+              </defs>
+              <g filter="url(#soft)"><path id="pl" d="M0,0 L98,82 Q103,87 98,92 L0,160 Z" fill="url(#paper)"/></g>
+              <path d="M0,0 L98,82 Q103,87 98,92 L0,160 Z" fill="url(#gl)"/>
+              <g filter="url(#soft)"><path d="M220,0 L122,82 Q117,87 122,92 L220,160 Z" fill="url(#paper)"/></g>
+              <path d="M220,0 L122,82 Q117,87 122,92 L220,160 Z" fill="url(#gr)"/>
+              <g filter="url(#soft)"><path d="M0,160 L103,70 Q110,64 117,70 L220,160 Z" fill="url(#paper)"/></g>
+              <path d="M0,160 L103,70 Q110,64 117,70 L220,160 Z" fill="url(#gb)"/>
+              <path d="M1,159 L103,70.6 Q110,64.6 117,70.6 L219,159" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".35" vector-effect="non-scaling-stroke"/>
+            </svg>
+            <svg class="fshadow" id="fshadow" viewBox="0 0 220 160" preserveAspectRatio="none" aria-hidden="true">
+              <defs><filter id="blur" x="-10%" y="-10%" width="120%" height="130%"><feGaussianBlur stdDeviation="1.3"/></filter></defs>
+              <path d="M1,1 L104,106 Q110,112 116,106 L219,1 Z" fill="#4a3a22" opacity=".22" filter="url(#blur)" transform="translate(0,1.2)"/>
+            </svg>
+            <div class="envelope-flap" id="flap">
+              <div class="face out"><div class="shade" id="shadeOut"></div></div>
+              <div class="face in"><div class="liner"></div><div class="shade" id="shadeIn"></div></div>
+              <div class="sealwrap"><img src="/imagens/abertura/lacre.webp" alt=""></div>
+            </div>
+          </div>
+
+          <p class="caps hint" id="hint">Toque no envelope para abrir</p>
         </div>
-        <div class="wax-controls">
-            <button type="button" id="openingEnter" disabled>Abrir o convite</button>
-            <p id="hint" role="status"></p>
-        </div>
+
+        <button class="skip caps" id="skip" type="button">Pular</button>
+
+        <section class="final" id="final" hidden aria-label="Convite">
+          <img class="card" id="card" src="/imagens/abertura/convite.webp" alt="Convite: Luisa e Gabriel convidam para o seu casamento. 10 de abril de 2027, sábado, às 14h30. Rancho Sempre Viva, Estrada Miná de Ouro, 3217, Sapateiro, Embu-Guaçu, SP. “A mão do Senhor fez isto.” Isaías 41:20.">
+          <div class="actions" id="actions">
+            <button class="btn caps" id="entrar" type="button">Entrar no site</button>
+            <button class="again caps" id="again" type="button">Abrir de novo</button>
+          </div>
+          <p id="openingStatus" role="status"></p>
+        </section>
     </section>
 
     <div id="app" inert></div><button id="music" inert class="music" aria-label="Ligar música ambiente"
