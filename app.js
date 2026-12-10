@@ -156,7 +156,7 @@ function photoTimeline() {
   '<li><time datetime="' + date + '">' + label + '</time><strong>' + title + '</strong></li>'
  ).join('') + '</ol>';
 }
-const storyPhotos = [1, 2, 3].map(number => ({ url: `/imagens/ensaio/historia-${number}.jpg` }));
+const storyPhotos = [1, 2].map(number => ({ url: `/imagens/ensaio/historia-${number}.jpg` }));
 const galleryPhotos = [2, 3, 4, 5].map(number => ({ url: `/imagens/ensaio/topo-${number}.jpg` }));
 const defaultHeroPhoto = '/imagens/ensaio/topo-1.jpg';
 const previousHeroPhotos = [
@@ -198,7 +198,7 @@ function render() {
   'Nossas avós por parte de mãe fazem aniversário no mesmo dia e têm a mesma idade.',
  ];
  const customPhotos = (c.couplePhotos || []).filter(photo => !photo.url.startsWith('/imagens/casal/'));
- const momentPhotos = [...galleryPhotos, ...customPhotos];
+ const momentPhotos = [...customPhotos, ...galleryPhotos].slice(0, galleryPhotos.length);
  const couplePhotos = [...storyPhotos, ...momentPhotos];
  const heroPhoto = c.heroPhoto && !previousHeroPhotos.includes(c.heroPhoto) ? c.heroPhoto : defaultHeroPhoto;
  const customGift = c.gifts.findIndex(gift => gift.free && gift.id !== 'lua-de-mel');
