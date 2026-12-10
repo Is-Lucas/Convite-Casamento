@@ -9,7 +9,16 @@ import {parseCsv} from '../admin.js';
 test('CSV preserves quoted names, newlines and escaped quotes',()=>{assert.deepEqual(parseCsv('nome;lugares;telefone\r\n"Maria; Silva";4;5511999999999\r\n"Luisa ""Lulu""";2;'),[['nome','lugares','telefone'],['Maria; Silva','4','5511999999999'],['Luisa "Lulu"','2','']]);assert.throws(()=>parseCsv('nome;lugares\n"Maria;2'))});
 
 test('SQLite, authentication, personalized RSVP, gifts and persistence',async t=>{
- const directory=await mkdtemp(join(tmpdir(),'wedding-test-'));const env={SETUP_KEY:'test-key-not-a-production-secret'};let app=await createApp({directory,root:directory,env});
+ const directory=await mkdtemp(join(tmpdir(),'wedding-test-'));
+ const env={SETUP_KEY:'test-key-not-a-production-secret',RESEND_API_KEY:'test-key',NOTIFICATION_FROM_EMAIL:'convite@example.com'};
+ const emails=[];
+ const fetchWithoutResend=globalThis.fetch;
+ t.mock.method(globalThis,'fetch',async (url,options)=>{
+  if(url!=='https://api.resend.com/emails')return fetchWithoutResend(url,options);
+  emails.push(JSON.parse(options.body));
+  return new Response('{}',{status:200});
+ });
+ let app=await createApp({directory,root:directory,env});
  await new Promise(resolve=>app.server.listen(0,'127.0.0.1',resolve));let base='http://127.0.0.1:'+app.server.address().port;let cookie='';
  t.after(async()=>{await new Promise(r=>app.server.close(r));app.db.close();await rm(directory,{recursive:true,force:true})});
  async function call(path,body,method,auth=true,origin=base){const r=await fetch(base+'/api/'+path,{method:method||(body?'POST':'GET'),headers:{...(body?{'Content-Type':'application/json'}:{}),Origin:origin,...(auth&&cookie?{Cookie:cookie}:{})},...(body?{body:JSON.stringify(body)}:{})});const data=await r.json();if(r.headers.get('set-cookie'))cookie=r.headers.get('set-cookie').split(';')[0];return {status:r.status,data}}
@@ -55,7 +64,14 @@ test('SQLite, authentication, personalized RSVP, gifts and persistence',async t=
  assert.equal((await call('contributions',{giftId:'gift-1',slug:guest.slug,direct:true},undefined,false)).status,503);
  const intent=await call('contributions',{giftId:'gift-1',slug:guest.slug,amount:1},undefined,false);assert.equal(intent.status,200);assert.ok(intent.data.returnUrl.includes('/obrigado/'));assert.equal((await call('thanks/'+intent.data.token,undefined,undefined,false)).data.amount,15000);
  const other=await call('contributions',{giftId:'gift-1',slug:guest.slug},undefined,false);
+ assert.deepEqual(emails.map(email=>email.subject),['Presença confirmada','Convidado informou ausência','Presença confirmada']);
+ assert.deepEqual(emails[0].to,['marialuisaa0185@gmail.com']);
+ assert.match(emails[0].text,/Pessoas confirmadas: 2/);
  assert.equal((await call('admin/contributions/'+intent.data.id,{status:'approved',amount:150},'PUT')).status,200);
+ assert.equal((await call('admin/contributions/'+intent.data.id,{status:'approved',amount:150},'PUT')).status,200);
+ assert.equal(emails.length,4);
+ assert.equal(emails[3].subject,'Pagamento de presente aprovado');
+ assert.match(emails[3].text,/150,00/);
  assert.equal((await call('admin/contributions/'+other.data.id,{status:'approved',amount:150},'PUT')).status,400);
  assert.equal((await call('contributions',{giftId:'gift-1',slug:guest.slug},undefined,false)).status,409);
  const publicConfig=(await call('config')).data;assert.equal(publicConfig.gifts[0].status,'received');assert.ok(!JSON.stringify(publicConfig).includes('password_hash'));

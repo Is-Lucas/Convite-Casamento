@@ -2,6 +2,7 @@ import {readdir} from 'node:fs/promises';
 import { randomBytes,randomUUID,timingSafeEqual } from 'node:crypto';
 import { getConfig,setConfig,transaction } from './db.js';
 import { getCheckout, mercadoPago, openToken, sealToken } from './mercado-pago.js';
+import { notifyGiftApproval, notifyRsvp } from './notifications.js';
 import { isAdmin,hashPassword,checkPassword,createSession,cookieToken,digest,limited } from './auth.js';
 export class HttpError extends Error{constructor(status,message){super(message);this.status=status}}
 const fail=(message,status=400)=>{throw new HttpError(status,message)};
@@ -75,7 +76,11 @@ export async function apiRoute({db,req,res,path,body,origin,secure,ip,env,direct
   if(await limited(db,'rsvp:'+ip,120))fail('Muitas respostas. Tente novamente mais tarde.',429);
   const g=(await db.prepare('SELECT * FROM guests WHERE slug=?').get(String(body.slug||'')));if(!g)fail('Peça aos noivos o seu link personalizado para confirmar presença.');
   if(!['yes','no'].includes(body.answer))fail('Escolha uma resposta.');const people=body.answer==='no'?0:body.people;if(!Number.isInteger(people)||people<0||people>g.seats||(body.answer==='yes'&&people<1))fail('A quantidade deve respeitar os lugares do seu convite.');
-  const note=text(body.note||'',1500);const now=new Date().toISOString();(await db.prepare('INSERT INTO rsvps VALUES(?,?,?,?,?) ON CONFLICT(slug) DO UPDATE SET answer=excluded.answer,people=excluded.people,note=excluded.note,updated_at=excluded.updated_at').run(g.slug,body.answer,people,note,now));return {ok:true,name:g.name,answer:body.answer,people,note,updated_at:now};
+  const note=text(body.note||'',1500);
+  const now=new Date().toISOString();
+  await db.prepare('INSERT INTO rsvps VALUES(?,?,?,?,?) ON CONFLICT(slug) DO UPDATE SET answer=excluded.answer,people=excluded.people,note=excluded.note,updated_at=excluded.updated_at').run(g.slug,body.answer,people,note,now);
+  await notifyRsvp(env,g.name,body.answer,people,note);
+  return {ok:true,name:g.name,answer:body.answer,people,note,updated_at:now};
  }
  if(path==='/api/contributions'&&method==='POST'){
   if(await limited(db,'gift:'+ip,50))fail('Muitas solicitações. Aguarde e tente novamente.',429);
@@ -149,8 +154,26 @@ export async function apiRoute({db,req,res,path,body,origin,secure,ip,env,direct
   if(guestMatch){const slug=guestMatch[1];if(!(await db.prepare('SELECT slug FROM guests WHERE slug=?').get(slug)))fail('Convidado não encontrado.',404);if(method==='DELETE'){(await db.prepare('DELETE FROM guests WHERE slug=?').run(slug));return {ok:true}}if(method==='POST'&&guestMatch[2]){(await db.prepare('UPDATE guests SET sent_at=? WHERE slug=?').run(new Date().toISOString(),slug));return {ok:true}}if(method==='PUT'){const name=text(body.name,120,true),phone=phoneNumber(body.phone);const response=(await db.prepare('SELECT people FROM rsvps WHERE slug=?').get(slug));if(!Number.isInteger(body.seats)||body.seats<1||body.seats>50||body.seats<(response?.people||0))fail('Lugares inválidos ou inferiores à confirmação atual.');(await db.prepare('UPDATE guests SET name=?,seats=?,phone=? WHERE slug=?').run(name,body.seats,phone,slug));return {ok:true}}}
   const contributionMatch=path.match(/^\/api\/admin\/contributions\/([a-f0-9-]+)$/);
   if(contributionMatch&&method==='PUT'){
-   const row=(await db.prepare('SELECT * FROM contributions WHERE id=?').get(contributionMatch[1]));if(!row)fail('Registro não encontrado.',404);if(!['pending','approved','cancelled'].includes(body.status))fail('Status inválido.');const amount=body.amount??row.amount/100;if(!Number.isFinite(amount)||amount<1||amount>1000000)fail('Valor inválido.');
-   await transaction(db,async()=>{const c=(await getConfig(db)),gift=c.gifts.find(g=>g.id===row.gift_id);if(body.status==='approved'&&gift&&!gift.free&&(await db.prepare("SELECT id FROM contributions WHERE gift_id=? AND status='approved' AND id!=?").get(gift.id,row.id)))fail('Este presente já tem um pagamento aprovado.');(await db.prepare('UPDATE contributions SET status=?,amount=?,updated_at=? WHERE id=?').run(body.status,Math.round(amount*100),new Date().toISOString(),row.id));if(gift&&!gift.free){gift.status=(await db.prepare("SELECT id FROM contributions WHERE gift_id=? AND status='approved'").get(gift.id))?'received':'available';await setConfig(db,c);}});return {ok:true};
+   const approval=await transaction(db,async()=>{
+    const row=await db.prepare('SELECT * FROM contributions WHERE id=?').get(contributionMatch[1]);
+    if(!row)fail('Registro não encontrado.',404);
+    if(!['pending','approved','cancelled'].includes(body.status))fail('Status inválido.');
+    const amount=body.amount??row.amount/100;
+    if(!Number.isFinite(amount)||amount<1||amount>1000000)fail('Valor inválido.');
+    const cents=Math.round(amount*100);
+    const c=await getConfig(db);
+    const gift=c.gifts.find(g=>g.id===row.gift_id);
+    const approved=body.status==='approved';
+    if(approved&&gift&&!gift.free&&(await db.prepare("SELECT id FROM contributions WHERE gift_id=? AND status='approved' AND id!=?").get(gift.id,row.id)))fail('Este presente já tem um pagamento aprovado.');
+    await db.prepare('UPDATE contributions SET status=?,amount=?,updated_at=? WHERE id=?').run(body.status,cents,new Date().toISOString(),row.id);
+    if(gift&&!gift.free){
+     gift.status=(await db.prepare("SELECT id FROM contributions WHERE gift_id=? AND status='approved'").get(gift.id))?'received':'available';
+     await setConfig(db,c);
+    }
+    if(approved&&row.status!=='approved')return {row,cents};
+   });
+   if(approval)await notifyGiftApproval(env,approval.row,approval.cents);
+   return {ok:true};
   }
  }
  fail('Não encontrado.',404);

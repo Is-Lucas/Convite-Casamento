@@ -171,6 +171,16 @@ npm test
 
 Os testes cobrem autenticação e revogação de sessão, proteção de origem, convite nominal, limites de lugares, edição de RSVP sem duplicação, privacidade das rotas, links Mercado Pago, contribuições livres, conferência manual, totais financeiros, persistência após reinício e importação de CSV com aspas.
 
+## Notificações por e-mail
+
+O convite envia os avisos para **marialuisaa0185@gmail.com** quando um convidado envia uma resposta de presença ou quando um pagamento de presente ou contribuição passa para **Aprovado** no painel dos noivos.
+
+1. Verifique o domínio do remetente no [Resend](https://resend.com/docs/dashboard/domains/introduction) e crie uma chave de API com permissão de envio.
+2. No projeto da Vercel, adicione `RESEND_API_KEY` com a chave e `NOTIFICATION_FROM_EMAIL` com o endereço de envio do domínio verificado, por exemplo `Convite Luisa e Gabriel <convite@seu-dominio.com.br>`. Para uso local, coloque as mesmas variáveis em `.env`.
+3. Faça um novo deploy. Envie uma resposta com um convite de teste e aprove um pagamento de teste registrado no painel para conferir os avisos.
+
+Se o Resend falhar, o registro continua salvo e a falha aparece nos logs do servidor. O envio não é repetido automaticamente.
+
 A inspeção visual em navegador não foi executada neste ambiente. A marcação e os estilos existentes do convite foram preservados; os estilos novos atendem somente campos funcionais e painel. Recomenda-se realizar o teste no celular descrito no passo de publicação antes do envio geral.
 
 Referências oficiais consultadas: [SQLite no Node.js](https://nodejs.org/download/release/latest-v24.x/docs/api/sqlite.html), [hospedagem Node no Render](https://render.com/docs/deploy-node-express-app), [disco persistente no Render](https://render.com/docs/disks), [Link de pagamento Mercado Pago](https://www.mercadopago.com.br/ferramentas-para-vender/link-de-pagamento), [Seu Link Mercado Pago](https://www.mercadopago.com.br/blog/seu-link).
