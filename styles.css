@@ -792,6 +792,29 @@ dialog img {
     object-fit: cover
 }
 
+.admin input[type="file"] {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    padding: 8px;
+    border: 1px solid rgba(63, 91, 58, .32);
+    border-radius: 5px;
+    background: #fffdf8;
+    color: var(--grafite);
+    font-size: 14px
+}
+
+.admin input[type="file"]::file-selector-button {
+    min-height: 30px;
+    margin-right: 10px;
+    padding: 4px 12px;
+    border: 0;
+    border-radius: 3px;
+    background: var(--verde);
+    color: #fffdf8;
+    cursor: pointer
+}
+
 .admin .photo-admin-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
