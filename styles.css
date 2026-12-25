@@ -792,6 +792,30 @@ dialog img {
     object-fit: cover
 }
 
+.admin .photo-admin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+    margin: 16px 0
+}
+
+.admin .photo-admin-card,
+.admin .hero-photo-admin {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid #aaa6;
+    border-radius: 8px
+}
+
+.admin .photo-admin-card .preview-img,
+.admin .hero-photo-admin .preview-img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 5px
+}
+
 .savebar {
     position: sticky;
     bottom: 0;
@@ -1502,6 +1526,25 @@ p {
     margin: 8px 0 0
 }
 
+#intro .garden-portal {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    perspective: 1000px;
+    border-radius: 160px 160px 0 0;
+    border: 1px solid #b89b6166;
+    background: radial-gradient(ellipse at bottom, #a38b3d33, transparent 70%);
+    box-shadow: 0 0 90px #d3b46d12, inset 0 0 65px #0008;
+    overflow: visible
+}
+
+.portal-glow {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(ellipse at 50% 90%, #dfcb8940, transparent 65%)
+}
+
 #intro .letter {
     inset: 55px 12px 25px;
     height: auto;
@@ -1533,6 +1576,41 @@ p {
     letter-spacing: 4px
 }
 
+.gate {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    z-index: 3;
+    transition: transform 1.9s cubic-bezier(.2, .65, .25, 1), opacity 1.8s;
+    background: #0b231b99;
+    backface-visibility: hidden
+}
+
+.gate-left {
+    left: 0;
+    transform-origin: left center;
+    border-radius: 160px 0 0 0
+}
+
+.gate-right {
+    right: 0;
+    transform-origin: right center;
+    border-radius: 0 160px 0 0
+}
+
+.gate svg {
+    width: 100%;
+    height: 100%;
+    stroke: #c0a369;
+    stroke-width: 1;
+    filter: drop-shadow(0 0 3px #d0b57b33)
+}
+
+.gate-right svg {
+    transform: scaleX(-1)
+}
+
 #intro .seal {
     top: 61%;
     left: calc(50% - 29px);
@@ -1544,6 +1622,16 @@ p {
     color: #f1dbab;
     box-shadow: 0 0 28px #d4bd7055;
     font-size: 19px
+}
+
+#intro .opened .gate-left {
+    transform: rotateY(-106deg);
+    opacity: .3
+}
+
+#intro .opened .gate-right {
+    transform: rotateY(106deg);
+    opacity: .3
 }
 
 #intro .opened .letter {
@@ -1886,6 +1974,7 @@ footer:after {
 
 @media(prefers-reduced-motion:reduce) {
 
+    .gate,
     #intro .letter {
         transition: none
     }
@@ -2816,8 +2905,27 @@ h2 em {
     color: #59622D
 }
 
+#intro .garden-portal {
+    border-color: var(--sage);
+    background: radial-gradient(ellipse at bottom, #EEC47480, #F6F8DB33 70%);
+    box-shadow: 0 0 90px #EEC47440, inset 0 0 65px #ADBACB30
+}
+
+.portal-glow {
+    background: radial-gradient(ellipse at 50% 90%, #EEC47499, transparent 65%)
+}
+
 #intro .letter {
     color: var(--ink)
+}
+
+.gate {
+    background: #ADBACBCC
+}
+
+.gate svg {
+    stroke: #59622D;
+    filter: drop-shadow(0 0 3px #EEC47499)
 }
 
 #intro .seal {
@@ -3174,6 +3282,25 @@ footer:after {
 #intro>.eyebrow,
 .hero-content>.eyebrow {
     display: none
+}
+
+#intro .garden-portal {
+    background: #fff;
+    border-color: #C0D7B7;
+    box-shadow: 0 0 55px #EEC4741A
+}
+
+.portal-glow {
+    background: radial-gradient(ellipse at bottom, #EEC47430, transparent 70%)
+}
+
+.gate {
+    background: #FFFFFFF0
+}
+
+.gate svg {
+    stroke: #9EBA90;
+    filter: none
 }
 
 #intro .seal {
@@ -4292,6 +4419,169 @@ footer:after {
     cursor: not-allowed
 }
 
+.admin.wedding-panel {
+    max-width: 1440px;
+    padding: clamp(12px, 3vw, 36px);
+    color: #26382e;
+    font-family: "DM Sans", system-ui, sans-serif;
+}
+
+.wedding-panel .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: clamp(18px, 3vw, 36px);
+    border-radius: 24px;
+    color: #fffaf0;
+    background: linear-gradient(115deg, #203a30, #41614b);
+}
+
+.panel-brand, .panel-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.panel-brand img {
+    width: 52px;
+    height: 58px;
+    object-fit: contain;
+}
+
+.wedding-panel .panel-brand h1 {
+    margin: 2px 0 0;
+    color: inherit;
+    font-size: clamp(1.8rem, 4vw, 3.2rem);
+    line-height: 1.1;
+}
+
+.wedding-panel .panel-header a,
+.wedding-panel .panel-header button.outline {
+    color: inherit;
+}
+
+.wedding-panel .panel-header button.outline {
+    border: 1px solid #b4c6b1;
+    background: transparent;
+}
+
+.panel-layout {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.wedding-panel .admin-tabs, .panel-workspace {
+    margin: 0;
+    border: 1px solid #dce4d7;
+    border-radius: 18px;
+    background: #fffefa;
+}
+
+.wedding-panel .admin-tabs {
+    display: grid;
+    gap: 5px;
+    padding: 10px;
+}
+
+.wedding-panel .admin-tabs button {
+    margin: 0;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: transparent;
+    color: #26382e;
+    box-shadow: none;
+    text-align: left;
+    text-transform: none;
+    letter-spacing: normal;
+    white-space: nowrap;
+}
+
+.wedding-panel .admin-tabs button:hover,
+.wedding-panel .admin-tabs button[aria-current] {
+    background: #e4eddf;
+    color: #233d2d;
+}
+
+.panel-workspace {
+    min-width: 0;
+    padding: clamp(14px, 3vw, 32px);
+}
+
+.wedding-panel #panelStatus:empty {
+    margin: 0;
+    min-height: 0;
+}
+
+.wedding-panel .admin-stats > div {
+    border: 1px solid #dce4d7;
+    border-radius: 14px;
+    background: #f5f8f0;
+}
+
+.wedding-panel .savebar[hidden] {
+    display: none;
+}
+
+.checkout-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 26px;
+    padding: 16px 20px;
+    border: 1px solid #c8dddf;
+    border-radius: 14px;
+    background: #edf7f7;
+}
+
+.checkout-card h2 {
+    margin: 0 0 4px;
+    font-size: 1.4rem;
+    color: #203a30;
+}
+
+.checkout-status {
+    color: #315752;
+    font-size: .88rem;
+    font-weight: 650;
+}
+
+.checkout-status[data-mode="test"] {
+    color: #765112;
+}
+
+.wedding-panel:has(.checkout-status:not([data-mode="none"])) .legacy-payment {
+    display: none;
+}
+
+.admin:has(#loginForm) {
+    max-width: 520px;
+    margin: clamp(25px, 8vh, 80px) auto;
+    padding: clamp(20px, 5vw, 42px);
+    border: 1px solid #dce4d7;
+    border-radius: 24px;
+    background: #fffefa;
+    box-shadow: 0 16px 50px #203a301a;
+}
+
+@media (max-width: 760px) {
+    .panel-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .wedding-panel .admin-tabs {
+        display: flex;
+        overflow-x: auto;
+    }
+}
+
 @media(max-width:700px) {
     .rsvp .actions {
         max-width: 360px;
@@ -4305,310 +4595,554 @@ footer:after {
     }
 }
 
-#intro .wedding-envelope {
-    inset: 0;
-    height: 100%;
-    overflow: visible;
-}
-
-#intro .wedding-envelope :is(.back, .pocket, .flap) {
-    inset: 31% 0 11%;
-    border-radius: 6px;
-    transition: opacity .45s 1.12s;
-}
-
-#intro .wedding-envelope .back {
-    background: #c7d3b7;
-    border: 1px solid #a9b99a;
-    box-shadow: 0 16px 32px #34453830;
-}
-
-#intro .wedding-envelope .pocket {
-    background:
-        linear-gradient(31deg, transparent 49%, #697d5a40 50%, transparent 51%) left / 50% 100% no-repeat,
-        linear-gradient(-31deg, transparent 49%, #697d5a40 50%, transparent 51%) right / 50% 100% no-repeat,
-        linear-gradient(145deg, #e1e7d5, #b5c6a7);
-}
-
-#intro .wedding-envelope .flap {
-    clip-path: polygon(0 0, 100% 0, 50% 65%);
-    background: linear-gradient(#eef2e6, #d4e0cc);
-    transition: transform .55s ease-in-out, opacity .45s 1.12s, z-index 0s .28s;
-}
-
-#intro .wedding-envelope .seal {
-    top: 67%;
-    left: 50%;
-    display: grid;
-    place-items: center;
-    border: 1px solid #526544;
-    border-radius: 46% 54% 49% 51% / 54% 43% 57% 46%;
-    background: radial-gradient(circle at 33% 26%, #8b9e76, #617751 60%, #455b3b);
-    box-shadow: inset 0 0 0 4px #d4dfb435, inset 0 0 0 6px #36492f50, 0 4px 8px #35452d55;
-    transform: translate(-50%, -50%);
-    transition: transform .42s ease, opacity .32s .06s;
-}
-
-#intro .wedding-envelope .seal-crest {
-    filter: brightness(0) invert(.94) sepia(.22);
-    mix-blend-mode: normal;
-}
-
-#intro .wedding-envelope .seal:hover {
-    transform: translate(-50%, -50%) scale(1.04);
-}
-
-#intro .wedding-envelope.opened .seal {
-    transform: translate(-24%, -12%) rotate(22deg) scale(.82);
-}
-
-#intro .wedding-envelope .letter-slot {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    clip-path: inset(-24px -24px 11% -24px);
-    pointer-events: none;
-}
-
-#intro .wedding-envelope .letter {
-    inset: 4% 4% 13%;
-    visibility: hidden;
-    padding-inline: clamp(15px, 5vw, 26px);
-    border-radius: 2px;
-    border: 1px solid #dcd3c2;
-    color: #333d32;
-    background:
-        radial-gradient(ellipse, #6e563918 0, transparent 65%) 0 0 / 3px 4px repeat,
-        url("/imagens/casal/logoVerde.png") center / min(36%, 94px) auto no-repeat,
-        #faf6ed;
-    background-blend-mode: multiply, soft-light;
-    box-shadow: inset 0 0 22px #927c5514, 0 9px 20px #34453829;
-    transform: translateY(72%) scale(.95);
-    transition: opacity .18s .46s, transform .98s .51s cubic-bezier(.2, .7, .22, 1);
-}
-
-#intro .wedding-envelope .letter::before {
-    content: "";
-    position: absolute;
-    inset: 9px;
-    border: 1px solid #afa18480;
-    box-shadow: inset 0 0 0 1px #fffaf1;
-    pointer-events: none;
-}
-
-#intro .wedding-envelope .portal-date::before,
-#intro .wedding-envelope .portal-date::after {
-    content: "";
-    display: inline-block;
-    width: .8em;
-    height: 1px;
-    margin-inline: .5em;
-    background: #988564;
-    vertical-align: middle;
-}
-
-#intro .wedding-envelope.opened :is(.back, .pocket, .flap) {
-    opacity: 0;
-}
-
-#intro .wedding-envelope.opened .letter {
-    visibility: visible;
-    transform: translateY(0) scale(1);
-}
-
-#intro .wedding-envelope.opened .letter-slot {
-    clip-path: inset(-24px);
-    transition: clip-path 0s 1.57s;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    #intro .wedding-envelope :is(.back, .pocket, .flap, .letter, .seal),
-    #intro .wedding-envelope.opened .letter-slot {
-        transition: none;
-    }
-}
-
-#intro .portal-title {
-    font-size: clamp(36px, 6vw, 68px);
-}
-
-#intro .envelope-stage {
-    width: min(100%, 440px);
-    height: clamp(225px, 46svh, 420px);
-}
-
-#intro .wedding-envelope .seal {
-    width: clamp(56px, 9svh, 76px);
-    height: clamp(56px, 9svh, 76px);
-}
-
-#intro .letter .guest {
-    font-size: clamp(27px, 7vw, 42px);
-}
-
-#intro .letter .script:not(.guest) {
-    font-size: clamp(30px, 7.5vw, 44px) !important;
-}
-
-#intro .letter .eyebrow,
-#intro .portal-date,
-#intro .hint,
-#intro .portal-foot {
-    font-size: clamp(11px, 2.8vw, 13px);
-}
-
-#intro .enter,
-#app > main:has(> .hero) .actions > :is(button, a),
-#app > main:has(> .hero) .hero .button,
-#app > main:has(> .hero) .gift button {
-    min-height: 48px;
-    font-size: clamp(12px, 2.8vw, 14px);
-    line-height: 1.4;
-}
-
-#app > main:has(> .hero) > section {
-    padding-inline: clamp(16px, 4vw, 64px);
-}
-
-#app > main:has(> .hero) .hero-content {
-    width: min(100% - 32px, 960px);
-    max-width: none;
-    padding-inline: clamp(12px, 3vw, 40px);
-}
-
-#app > main:has(> .hero) .hero h1.signature-title {
-    width: min(100%, 580px);
-    max-width: none;
-}
-
-#app > main:has(> .hero) :is(.hero .script.welcome, .rsvp .script) {
-    font-size: clamp(27px, 5vw, 40px);
-}
-
-#app > main:has(> .hero) .hero :is(.date, small) {
-    font-size: clamp(12px, 2.8vw, 15px);
-}
-
-#app > main:has(> .hero) .hero .countdown b {
-    font-size: clamp(29px, 6vw, 46px);
-}
-
-#app > main:has(> .hero) h2 {
-    font-size: clamp(42px, 6.5vw, 84px);
-}
-
-#app > main:has(> .hero) :is(.section-head p, .story-body, .dress-grid p, .venue .split p, .rsvp p:not(.script)) {
-    font-size: clamp(17px, 1.6vw, 20px);
-    line-height: 1.7;
-}
-
-#app > main:has(> .hero) :is(.split, .gallery, .dress-grid, .gift-grid) {
-    max-width: 1320px;
-}
-
-#app > main:has(> .hero) :is(.section-head, .story-body) {
-    max-width: 760px;
-}
-
-#app > main:has(> .hero) .couple-moment {
-    --photo-card-width: min(460px, calc((100% - 24px) / 2));
-    max-width: 960px;
-}
-
-#app > main:has(> .hero) .moment-photos button {
-    max-width: 460px;
-}
-
-#app > main .moment-full-width {
-    max-width: none;
-    margin: 0;
-}
-
-#app > main .moment-full-width .moment-photos {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(4px, 1vw, 12px);
-    justify-items: center;
-}
-
-#app > main .moment-full-width .moment-photos button {
-    width: 100%;
-    max-width: none;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    transform: none;
-}
-
-#app > main .moment-full-width .moment-photos button:only-child {
-    grid-column: 1 / -1;
-    max-width: 680px;
-}
-
-#app > main .moment-full-width .moment-photos img {
-    height: auto;
-    aspect-ratio: 4 / 5;
-    border-radius: 0;
-    object-position: center;
-}
-
-#app > main .moment-full-width figcaption {
-    margin: 20px auto 0;
-    padding-inline: 16px;
-}
-
-@media (max-width: 540px) {
-    #app > main .moment-full-width .moment-photos {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    #app > main .moment-full-width .moment-photos img {
-        aspect-ratio: auto;
-    }
-}
-
-@media (max-height: 450px) and (orientation: landscape) {
-    #intro .portal-title {
-        font-size: 30px;
-    }
-
-    #intro .envelope-stage {
-        width: min(100%, 320px);
-        height: clamp(155px, 45svh, 200px);
-    }
-
-    #intro .letter .script:not(.guest) {
-        font-size: 26px !important;
-    }
-}
-
-.photo-admin-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+.photo-timeline {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 16px;
-    margin: 14px 0 20px;
+    padding: 0;
+    list-style: none;
 }
-.photo-admin-card,
-.hero-photo-admin {
-    border: 1px solid #d8d4ca;
-    border-radius: 12px;
-    padding: 12px;
-    background: #fffdf8;
+.photo-timeline li {
+    display: grid;
+    gap: 6px;
+    padding: 16px 22px;
+    border-radius: 16px;
+    background: #f6eff8;
 }
-.photo-admin-card .preview-img,
-.photo-admin-grid .preview-img,
-.hero-photo-admin .preview-img {
+.story-body { white-space: pre-line; }
+
+.rsvp-fields input,
+.rsvp-fields select,
+.rsvp-fields textarea { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; }
+.rsvp-fields input { display: block; margin: 0; text-align: left; }
+.rsvp-fields label[hidden] { display: none; }
+
+
+
+#intro.wax-opening {
+    box-sizing: border-box;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: safe center;
+    gap: clamp(16px, 4vh, 36px);
+    padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+    overflow: auto;
+    background: radial-gradient(ellipse at 50% 42%, #f1e9dc, #d7c9b5);
+}
+#intro.wax-opening::before,
+#intro.wax-opening::after { display: none; }
+#intro .wax-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+#intro .wax-stage {
+    position: relative;
+    flex: none;
+    width: min(100%, 740px, calc(max(0px, 100dvh - 134px) * 1314 / 890));
+    aspect-ratio: 1314 / 890;
+    border-radius: 2px;
+    box-shadow: 0 16px 30px #3b2d2240;
+    perspective: 1600px;
+    cursor: pointer;
+}
+.wax-base {
+    position: absolute;
+    left: -4.95%;
+    top: -74%;
+    width: 110.2%;
+    max-width: none;
+    height: 184.95%;
+    clip-path: inset(40.01% 4.78% 5.92% 4.49%);
+}
+.wax-flap {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 78.65%;
+    transform-origin: center top;
+    transform-style: preserve-3d;
+    transition: transform .55s cubic-bezier(.45,.08,.23,1);
+}
+.wax-flap img {
+    position: absolute;
+    inset: 0;
     display: block;
     width: 100%;
-    height: 150px;
-    object-fit: cover;
-    border-radius: 8px;
-    margin-bottom: 10px;
+    height: 100%;
+    backface-visibility: hidden;
 }
-.hero-photo-admin { max-width: 520px; }
-.photo-admin-card .table-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.photo-admin-card .table-actions button { min-width: 42px; }
-.photo-admin-grid label { min-width: 0; }
-.admin #panelBody section { margin: 22px 0; }
-.admin #panelBody section > h3 { margin-bottom: 10px; }
+.wax-inside { transform: rotateY(180deg); }
+.wax-stage.is-opening .wax-flap { transform: rotateX(150deg); }
+#intro.wax-opening.is-leaving { opacity: 0; transition: opacity .2s ease; }
+#intro .wax-controls { flex: none; text-align: center; }
+#intro .wax-controls button {
+    min-height: 44px;
+    padding: 9px 26px;
+    border: 1px solid #46563c;
+    border-radius: 99px;
+    background: #fffcf5;
+    color: #46563c;
+    font: 13px Georgia, serif;
+    letter-spacing: .14em;
+}
+#intro .wax-controls button:focus-visible { outline: 2px solid #46563c; outline-offset: 4px; }
+#intro .wax-controls #hint:empty { display: none; }
+
+/* Public page adapted from the couple's reference. The wax opening keeps its own styles. */
+.wedding-reference {
+    --reference-ink: #4d6048;
+    --reference-muted: #5e5a57;
+    --reference-olive: #4d6048;
+    --reference-sage: #edf1e8;
+    --reference-cream: #fbf8f4;
+    --reference-pink: #fbe3ea;
+    --reference-peach: #fdefe4;
+    --reference-blue: #e4e8f8;
+    --reference-line: #d9e1d3;
+    --reference-gutter: clamp(16px, 4vw, 24px);
+    background: #fff;
+    color: var(--reference-ink);
+    --reference-serif: 'Cormorant Garamond', Georgia, serif;
+    font-family: Montserrat, sans-serif;
+}
+.wedding-reference :is(main > section, footer) {
+    padding: clamp(58px, 8vw, 96px) var(--reference-gutter);
+    background: #fff;
+}
+.wedding-reference :is(.hero, main > section, footer)::before,
+.wedding-reference :is(.hero, main > section, footer)::after { display: none; }
+.wedding-reference .reference-wrap {
+    max-width: 1080px;
+    margin-inline: auto;
+}
+.wedding-reference .reference-reading { max-width: 880px; }
+.wedding-reference .hero {
+    display: grid;
+    place-items: center;
+    min-height: min(760px, 100svh);
+    padding: clamp(44px, 8vw, 96px) var(--reference-gutter);
+    box-sizing: border-box;
+    background: #fff;
+    isolation: isolate;
+}
+.wedding-reference .reference-flowers {
+    position: absolute;
+    top: auto;
+    bottom: 0;
+    width: auto;
+    max-width: 36%;
+    height: min(92%, 720px);
+    object-fit: contain;
+    object-position: bottom left;
+    opacity: 1;
+    pointer-events: none;
+    z-index: -1;
+}
+.reference-flowers-left { left: 0; }
+.reference-flowers-right { right: 0; transform: scaleX(-1); }
+.wedding-reference .hero-content {
+    display: grid;
+    justify-items: center;
+    gap: clamp(14px, 3vw, 28px);
+    width: min(100%, 620px);
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+}
+.wedding-reference :is(p, dt, .note) { color: var(--reference-muted); }
+.wedding-reference .reference-kicker {
+    margin: 0;
+    font-family: var(--reference-serif);
+    font-size: .9rem;
+    font-weight: 600;
+    letter-spacing: .18em;
+    line-height: 1.6;
+    text-transform: uppercase;
+    color: var(--reference-olive);
+}
+.wedding-reference .hero h1 {
+    width: min(100%, 560px);
+    margin: 0;
+}
+.wedding-reference .hero h1[tabindex="-1"]:focus {
+    outline: none;
+}
+.wedding-reference .hero h1 img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+.wedding-reference .hero p { margin: 0; }
+.wedding-reference .hero .reference-date {
+    font: clamp(1.4rem, 4vw, 1.875rem)/1.2 var(--reference-serif);
+    letter-spacing: .18em;
+    color: var(--reference-ink);
+}
+.wedding-reference .hero .welcome {
+    font: italic clamp(1.125rem, 3vw, 1.375rem)/1.35 var(--reference-serif);
+}
+.wedding-reference .hero .countdown {
+    width: min(100%, 294px);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(6px, 2vw, 12px);
+    margin: 0;
+}
+.wedding-reference .hero .countdown > div {
+    min-width: 0;
+    padding: 10px 2px;
+    border: 1px solid var(--reference-line);
+    border-radius: 14px;
+    background: #ffffffe6;
+}
+.wedding-reference .hero .countdown b {
+    color: var(--reference-ink);
+    font: 600 clamp(1.65rem, 4vw, 2.125rem)/1 var(--reference-serif);
+}
+.wedding-reference .hero .countdown span {
+    color: var(--reference-muted);
+    font-size: .65rem;
+    letter-spacing: .08em;
+}
+.wedding-reference .section-head {
+    max-width: 680px;
+    margin: 0 auto clamp(24px, 4vw, 36px);
+    background: transparent;
+    box-shadow: none;
+}
+.wedding-reference :is(h2, .section-head h2) {
+    margin: .2em 0 .35em;
+    font: 500 clamp(2rem, 4vw, 2.75rem)/1.04 var(--reference-serif);
+    color: var(--reference-ink);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+.wedding-reference .section-head p { margin-inline: auto; }
+.wedding-reference :is(.reference-story, .rsvp) { background: var(--reference-cream); }
+.wedding-reference .reference-coincidences { background: var(--reference-sage); }
+.reference-facts,
+.reference-photos,
+.reference-seven,
+.wedding-reference .gift-grid {
+    display: grid;
+    gap: clamp(12px, 2vw, 24px);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+.reference-facts { margin: 0; }
+.reference-facts > div {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 8px;
+    padding: 24px 16px;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 1px #efe7df;
+    text-align: center;
+}
+.reference-facts dt { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; }
+.reference-facts dd { margin: 0; font: 500 1.6rem/1.05 var(--reference-serif); }
+.wedding-reference .story-body {
+    max-width: 690px;
+    margin: 30px auto 0;
+    background: transparent;
+    box-shadow: none;
+    text-align: center;
+    white-space: pre-line;
+}
+.wedding-reference .photo-timeline {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+    margin: 0 0 24px;
+}
+.wedding-reference .photo-timeline li {
+    color: var(--reference-ink);
+    background: var(--reference-sage);
+}
+.reference-photos { margin-top: 24px; }
+.wedding-reference .reference-photos button {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    background: transparent;
+}
+.reference-photos img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+.reference-seven {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 116px), 1fr));
+    align-items: start;
+}
+.reference-seven details {
+    border-radius: 18px;
+    background: var(--reference-pink);
+}
+.reference-seven details:nth-child(4n + 2) { background: var(--reference-peach); }
+.reference-seven details:nth-child(4n + 3) { background: #e4ebde; }
+.reference-seven details:nth-child(4n + 4) { background: var(--reference-blue); }
+.reference-seven details[open] { background: #fff; }
+.reference-seven summary {
+    padding: 18px;
+    cursor: pointer;
+    list-style: none;
+    text-align: center;
+    color: var(--reference-olive);
+    font: 500 2.25rem/1 var(--reference-serif);
+}
+.reference-seven summary::-webkit-details-marker { display: none; }
+.reference-seven summary span {
+    display: block;
+    margin-top: 6px;
+    font: .75rem Montserrat, sans-serif;
+}
+.reference-seven p { margin: 0; padding: 0 16px 18px; font-size: .875rem; line-height: 1.6; }
+.wedding-reference .venue .split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: stretch;
+}
+.wedding-reference .venue article {
+    min-width: 0;
+    padding: clamp(20px, 4vw, 36px);
+    border-radius: 24px;
+    background: var(--reference-sage);
+}
+.wedding-reference .venue .reference-attire { background: var(--reference-peach); }
+.wedding-reference .venue p { max-width: 100%; }
+.wedding-reference .venue .actions { gap: 8px; }
+.wedding-reference .palette { flex-wrap: wrap; }
+.reference-rsvp {
+    width: min(100%, 540px);
+    box-sizing: border-box;
+    margin: auto;
+    padding: clamp(16px, 4vw, 32px);
+    border: 1px solid #e8ded3;
+    border-radius: 24px;
+    background: #fff;
+}
+.wedding-reference .rsvp-fields :is(input, textarea, select) {
+    border: 1px solid #b8c7b2;
+    border-radius: 10px;
+    background: #fff;
+}
+.wedding-reference :is(.hero .button, .venue .button, .venue button:not(.reference-photos button), .rsvp button[data-rsvp], .gift .button, .gift button) {
+    min-height: 44px;
+    padding: 10px 16px;
+    border: 1px solid var(--reference-olive);
+    border-radius: 99px;
+    background: var(--reference-olive);
+    color: #fff;
+    font-size: .78rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.35;
+    text-align: center;
+}
+.wedding-reference .hero .button::before { display: none; }
+.wedding-reference :is(.venue .outline, .rsvp button[data-rsvp="no"].outline) {
+    background: #fff;
+    color: var(--reference-olive);
+    border-color: var(--reference-olive);
+}
+.wedding-reference :is(button, a, summary):focus-visible {
+    outline: 2px solid var(--reference-olive);
+    outline-offset: 3px;
+}
+.wedding-reference .gift-grid { max-width: 1080px; }
+.wedding-reference .gift-grid + .gift-grid { margin-top: clamp(20px, 4vw, 32px); }
+.wedding-reference .gift-grid .gift {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+    padding: clamp(18px, 3vw, 28px);
+    border: 0;
+    border-radius: 24px;
+    background: var(--reference-cream);
+    box-shadow: none;
+    text-align: left;
+}
+.wedding-reference .reference-gift-categories .gift:nth-child(1) { background: var(--reference-sage); }
+.wedding-reference .reference-gift-categories .gift:nth-child(2) { background: var(--reference-pink); }
+.wedding-reference .reference-gift-categories .gift:nth-child(3) { background: var(--reference-peach); }
+.wedding-reference .gift h3 { margin: 0; font: 500 1.8rem/1.1 var(--reference-serif); color: var(--reference-ink); }
+.wedding-reference .gift p { margin: 0; }
+.wedding-reference .gift :is(button, a) { margin-top: auto; }
+.wedding-reference footer {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+.wedding-reference footer .reference-flowers { height: min(100%, 420px); }
+.reference-footer-content {
+    width: min(100%, 520px);
+    margin-inline: auto;
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+}
+.reference-footer-content img { width: min(100%, 360px); height: auto; }
+.reference-footer-content p { margin: 0; font: 500 1.5rem var(--reference-serif); }
+.reference-footer-content a { color: var(--reference-olive); }
+@media (max-width: 700px) {
+    .wedding-reference .venue .split { grid-template-columns: minmax(0, 1fr); }
+    .wedding-reference .reference-flowers { max-width: 24%; opacity: .78; }
+    .wedding-reference .hero-content { width: min(100%, 500px); }
+}
+
+.wedding-reference .hero {
+    min-height: 100svh;
+    align-items: end;
+    padding-block: clamp(190px, 40svh, 440px) clamp(24px, 4svh, 48px);
+    background: #352c25;
+}
+.wedding-reference .hero .reference-hero-photo {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 48%;
+    opacity: 1;
+    filter: none;
+    mask-image: none;
+}
+.wedding-reference .hero::after {
+    content: '';
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 0;
+    border-radius: 0;
+    background: linear-gradient(180deg, transparent 22%, #21191326 43%, #211913c9 72%, #211913f2);
+    pointer-events: none;
+}
+.wedding-reference .hero-content {
+    width: min(100%, 660px);
+    gap: clamp(10px, 2.2vh, 17px);
+    color: #fffdf8;
+}
+.wedding-reference .hero h1 { width: min(100%, 460px); }
+.wedding-reference .hero h1 img { filter: invert(1); }
+.wedding-reference .hero :is(p, .reference-kicker, .reference-date, .countdown b, .countdown span) { color: #fffdf8; }
+.wedding-reference .hero .countdown > div { background: #241c1673; border-color: #fffdf88c; }
+.wedding-reference .hero .button { background: #fffdf8; color: #34271f; border-color: #fffdf8; }
+.wedding-reference .reference-photos {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+}
+.wedding-reference .reference-photos button { border-radius: 8px; }
+#momentos .reference-photos img { aspect-ratio: 3 / 4; object-position: 50% 42%; }
+#historia .reference-photos img[src^="/imagens/ensaio/"] { aspect-ratio: 2 / 3; }
+#momentos .reference-photos img[src^="/imagens/ensaio/"] { aspect-ratio: 3 / 2; object-position: center; }
+.wedding-reference .reference-seven {
+    display: block;
+    max-width: 760px;
+    margin-inline: auto;
+    border-top: 1px solid var(--reference-line);
+}
+.wedding-reference .reference-seven details {
+    border-bottom: 1px solid var(--reference-line);
+    border-radius: 0;
+    background: transparent;
+}
+.wedding-reference .reference-seven summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 8px;
+    text-align: left;
+    font: 500 1rem Montserrat, sans-serif;
+}
+.wedding-reference .reference-seven summary span { margin: 0; }
+.wedding-reference .reference-seven summary span::after { content: '+'; font-size: 1.25rem; }
+.wedding-reference .reference-seven details[open] summary span::after { content: '−'; }
+.wedding-reference .reference-seven p { padding: 0 8px 16px; }
+@media (max-width: 700px) {
+    .wedding-reference .hero { padding-top: clamp(160px, 34svh, 325px); }
+    .wedding-reference .hero .reference-hero-photo { object-position: 54% 48%; }
+    .wedding-reference .reference-photos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (prefers-reduced-motion: reduce) { .wax-flap { transition: none; } }
+.wedding-reference .section-head::before {
+    content: none;
+    display: none;
+}
+
+.wedding-reference .reference-event .reference-photos {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 16px 0;
+}
+
+.wedding-reference .reference-event .reference-photos img {
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+
+/* Abertura do convite */
+#invitation-opening{color-scheme:light;--papel:#F5EFE4;--verde:#3F5B3A;--grafite:#2B2B28;--ew:420px;--eh:calc(var(--ew)*16/22)}
+#invitation-opening *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+#invitation-opening{position:fixed;inset:0;z-index:1000;background:var(--papel) url(/imagens/abertura/fundo.webp);background-size:512px;color:var(--verde);font:17px/1.5 "Cormorant Garamond",Georgia,serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#invitation-opening::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 90% 70% at 40% 25%,rgba(255,253,248,.45),rgba(255,253,248,0) 70%),radial-gradient(ellipse 120% 90% at 50% 50%,rgba(0,0,0,0) 55%,rgba(110,92,60,.10))}
+#invitation-opening .stage{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,3.4vh,36px);padding:calc(env(safe-area-inset-top,0px) + 20px) max(5vw,16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) max(5vw,16px,env(safe-area-inset-left,0px))}
+#invitation-opening .opening-heading{text-align:center;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.6vh,14px)}
+#invitation-opening .opening-heading img{display:block;width:min(78vw,400px);height:auto}
+#invitation-opening .date{font:300 clamp(20px,3vw,26px)/1 "Cormorant Garamond",serif;letter-spacing:.32em;padding-left:.32em;color:var(--verde)}
+#invitation-opening .caps{font:400 12px/1.4 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.3em;text-transform:uppercase;color:var(--grafite)}
+#invitation-opening .hint{opacity:.75;padding-left:.3em;text-align:center}
+#invitation-opening .skip{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:max(10px,env(safe-area-inset-right,0px));background:none;border:0;padding:12px;cursor:pointer;opacity:.55;z-index:30}
+#invitation-opening .skip:hover{opacity:1}
+
+/* envelope */
+#invitation-opening .env{position:relative;width:var(--ew);height:var(--eh);perspective:calc(var(--ew)*3);cursor:pointer;flex:none}
+#invitation-opening .env>*{position:absolute;inset:0}
+#invitation-opening .back{z-index:1;border-radius:2px;background:linear-gradient(180deg,rgba(90,70,40,.10),rgba(90,70,40,.04)),url(/imagens/abertura/creme.webp);background-size:auto,256px;box-shadow:0 1px 1px rgba(80,64,40,.18),0 3px 6px -2px rgba(80,64,40,.16),0 calc(var(--ew)*.05) calc(var(--ew)*.08) calc(var(--ew)*-.045) rgba(80,64,40,.30)}
+#invitation-opening .liner{position:absolute;left:3%;width:94%;background:#FCFAF6 url(/imagens/abertura/forro.webp) no-repeat;background-size:100% auto}
+#invitation-opening .back .liner{top:0;height:86%;background-position:0 calc(var(--ew)*-.94*1346/1158*10.5/24.5)}
+#invitation-opening .back .liner::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(80,64,40,.14),rgba(80,64,40,.02) 40%)}
+#invitation-opening .envelope-letter{z-index:3;inset:auto;left:2.27%;top:3.2%;width:95.45%;height:93.75%}
+#invitation-opening .envelope-letter img{display:block;width:100%;height:100%;border-radius:1px;box-shadow:0 0 0 .5px rgba(80,64,40,.15),0 1px 2px rgba(80,64,40,.18)}
+#invitation-opening .envelope-flap{z-index:6;transform-origin:50% 0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+#invitation-opening .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#invitation-opening .face.out{background:linear-gradient(170deg,rgba(255,255,255,.22),rgba(255,255,255,0) 45%,rgba(90,70,40,.05)),url(/imagens/abertura/creme.webp);background-size:auto,256px;clip-path:polygon(0 0,100% 0,53.4% 64.6%,51.8% 67.6%,50% 68.6%,48.2% 67.6%,46.6% 64.6%)}
+#invitation-opening .face.in{transform:rotateX(180deg);background:linear-gradient(0deg,rgba(90,70,40,.08),rgba(90,70,40,0)),url(/imagens/abertura/creme.webp);background-size:auto,256px;clip-path:polygon(0 100%,100% 100%,53.4% 35.4%,51.8% 32.4%,50% 31.4%,48.2% 32.4%,46.6% 35.4%)}
+#invitation-opening .face.in .liner{top:0;height:100%;background-position:0 calc(var(--eh) - var(--ew)*.94*1346/1158*10.5/24.5);clip-path:polygon(0 100%,100% 100%,53.2% 39.5%,51.7% 36.6%,50% 35.6%,48.3% 36.6%,46.8% 39.5%)}
+#invitation-opening .shade{position:absolute;inset:0;background:#5a4630;opacity:0;pointer-events:none}
+#invitation-opening .face.in .shade{background:linear-gradient(0deg,#3d2f1d,#5a4630 60%)}
+#invitation-opening .sealwrap{position:absolute;left:50%;top:65%;width:calc(var(--ew)*.19);aspect-ratio:1;transform:translate(-50%,-50%) translateZ(.6px);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#invitation-opening .sealwrap::before{content:"";position:absolute;inset:4% 2% -2% 6%;border-radius:50%;background:radial-gradient(closest-side,rgba(70,52,28,.42),rgba(70,52,28,.18) 75%,rgba(70,52,28,0))}
+#invitation-opening .sealwrap img{position:relative;display:block;width:100%;height:100%}
+#invitation-opening .envelope-pocket{z-index:5;width:100%;height:100%;overflow:visible}
+#invitation-opening .fshadow{z-index:5;width:100%;height:100%;overflow:visible;pointer-events:none}
+#invitation-opening .env:focus-visible{outline:2px solid var(--verde);outline-offset:10px}
+
+/* convite aberto */
+#invitation-opening .final{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(20px,3.2vh,30px);overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 28px) max(4vw,14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 28px) max(4vw,14px,env(safe-area-inset-left,0px))}
+#invitation-opening .final[hidden]{display:none}
+#invitation-opening .card, #invitation-opening .fly{border-radius:1px;box-shadow:0 0 0 .5px rgba(80,64,40,.12),0 1px 1px rgba(80,64,40,.16),0 6px 10px -6px rgba(80,64,40,.22),0 28px 44px -26px rgba(80,64,40,.38)}
+#invitation-opening .card{display:block;width:min(100%,900px,max(220px,calc((100svh - 180px)*1.4097)));height:auto;aspect-ratio:1748/1240;flex:none}
+#invitation-opening .actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 28px;opacity:0}
+#invitation-opening .btn{border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 28px 0 calc(28px + .3em);border-radius:2px;background:var(--verde);color:#F5EFE4;text-decoration:none;transition:background .2s}
+#invitation-opening .btn.caps{color:#F5EFE4}
+#invitation-opening .btn:hover{background:#34502F}
+#invitation-opening .again{background:none;border:0;min-height:44px;padding:0 4px 0 calc(4px + .3em);cursor:pointer;border-bottom:1px solid rgba(43,43,40,.35)}
+#invitation-opening .btn:focus-visible, #invitation-opening .again:focus-visible, #invitation-opening .skip:focus-visible{outline:2px solid var(--verde);outline-offset:4px}
+#invitation-opening .fly{position:fixed;z-index:22;transform-origin:0 0}
+@media (max-width:600px){#invitation-opening .caps{font-size:11px;letter-spacing:.26em}}

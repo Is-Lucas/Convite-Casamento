@@ -1,40 +1,147 @@
-const $ = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const money = n => Number(n).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-let state, tab = 'photos', dirty = false;
-async function api(path, body, method) { const r = await fetch('/api/' + path, { method: method || (body ? 'POST' : 'GET'), ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}) }); const d = await r.json(); if (!r.ok) throw Error(d.error || 'Não foi possível concluir.'); return d }
-function modal(html) { $('#modalBody').innerHTML = html; $('#modal').showModal() }
-function message(text) { $('#panelStatus').textContent = text }
-const field = (name, label, value = '', type = 'text', extra = '') => '<label>' + label + '<input name="' + name + '" type="' + type + '" value="' + esc(value) + '" ' + extra + '></label>';
-async function refresh() { state = await api('admin'); render() }
-async function action(fn) { try { await fn() } catch (e) { message(e.message) } }
-export async function start() { const auth = await api('auth/status'); if (!auth.authenticated) { login(auth.setupRequired, auth.canCreateAccount); return } state = await api('admin'); render() }
-function login(setup, canCreate = true) { $('#app').innerHTML = '<main class="admin"><a href="/">← Voltar ao convite</a><h1 style="font-size:52px">O nosso <em>cantinho.</em></h1><h3>' + (setup ? 'Primeiro acesso dos noivos' : 'Entrar no painel') + '</h3><form id="loginForm">' + (setup ? field('setupKey', 'Código de configuração', '', 'password', 'required autocomplete="off"') : '') + field('username', 'Usuário', '', 'text', 'required autocomplete="username"') + field('password', setup ? 'Crie uma senha (mínimo 12 caracteres)' : 'Senha', '', 'password', 'required minlength="12" maxlength="200" autocomplete="' + (setup ? 'new-password' : 'current-password') + '"') + '<button>' + (setup ? 'Criar acesso' : 'Entrar') + '</button><p id="panelStatus" role="status"></p></form>' + (setup ? '<p>O código de configuração fica na variável SETUP_KEY da hospedagem. Na prévia local, consulte data/setup-key.txt.</p>' : '') + (!setup && canCreate ? '<button id="createAnother" class="outline" type="button">Criar outro acesso</button>' : '') + '</main>'; if ($('#createAnother')) $('#createAnother').onclick = () => login(true, true); $('#loginForm').onsubmit = async e => { e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true; await action(async () => { await api('auth/' + (setup ? 'setup' : 'login'), Object.fromEntries(new FormData(e.target))); await start() }); b.disabled = false } }
-function render() {
-    const tabs = [['photos', 'Fotos do site'], ['content', 'Textos e informações'], ['gifts', 'Presentes']];
-    $('#app').innerHTML = '<main class="admin"><a href="/">← Voltar ao convite</a><h1 style="font-size:52px">O nosso <em>cantinho.</em></h1><div class="admin-tabs" role="tablist">' + tabs.map(([key, label]) => '<button role="tab" aria-selected="' + (tab === key) + '" data-tab="' + key + '" class="' + (tab === key ? '' : 'outline') + '">' + label + '</button>').join('') + '</div><p id="panelStatus" role="status">' + (dirty ? 'Há alterações que precisam ser salvas.' : '') + '</p><div id="panelBody">' + ({ photos, content, gifts }[tab])() + '</div><div class="savebar"><button id="saveConfig">Salvar alterações</button> <button id="logout" class="outline">Sair</button></div></main>';
-    document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; render() });
-    $('#logout').onclick = () => action(async () => { if (dirty && !confirm('Sair e descartar as alterações não salvas?')) return; await api('auth/logout', {}); dirty = false; await start() });
-    $('#saveConfig').onclick = () => action(async () => { await api('admin', { config: state.config }); dirty = false; await refresh(); message('Alterações salvas. O convite já está atualizado.') });
-    if (tab === 'photos') bindPhotos(); if (tab === 'content') bindContent(); if (tab === 'gifts') bindGifts();
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+let state,tab='summary',dirty=false,filter='all',search='';
+async function api(path,body,method){const r=await fetch('/api/'+path,{method:method||(body?'POST':'GET'),...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok)throw Error(d.error||'Não foi possível concluir.');return d}
+function modal(html){$('#modalBody').innerHTML=html;$('#modal').showModal()}
+function message(text){$('#panelStatus').textContent=text}
+const field=(name,label,value='',type='text',extra='')=>'<label>'+label+'<input name="'+name+'" type="'+type+'" value="'+esc(value)+'" '+extra+'></label>';
+const phoneHint='Informe de 8 a 15 dígitos, incluindo o código do país e o DDD.';
+function phoneDigits(value){
+ if(!/^\+?[0-9 ()-]*$/.test(value.trim()))throw Error('O telefone não pode conter letras ou outros símbolos.');
+ return value.replace(/\D/g,'');
 }
-function photos() {
-    const c = state.config;
-    const card = (kind, index, p) => '<article class="photo-admin-card"><img class="preview-img" src="' + esc(p.url) + '" alt=""><label>Descrição da foto<input data-photo-alt="' + kind + ':' + index + '" value="' + esc(p.alt || '') + '"></label><div class="table-actions"><button data-photo-move="' + kind + ':' + index + ':-1" ' + (index === 0 ? 'disabled' : '') + '>↑</button><button data-photo-move="' + kind + ':' + index + ':1" ' + (index === (kind === 'couplePhotos' ? c.couplePhotos : c.photos).length - 1 ? 'disabled' : '') + '>↓</button><button class="outline" data-photo-remove="' + kind + ':' + index + '">Remover</button></div></article>';
-    return '<h3>Fotos do convite</h3><p>Envie fotos para a capa, para os momentos do casal, para a galeria e para a identidade visual. Imagens JPEG, PNG ou WebP de até 4 MB.</p><section><h3>Capa principal</h3><div class="hero-photo-admin"><img class="preview-img" src="' + esc(c.heroPhoto || '') + '" alt="Prévia da foto de capa"><label>Trocar foto da capa<input id="heroUpload" type="file" accept="image/jpeg,image/png,image/webp"></label></div></section><section><h3>Cartão do convite</h3><div class="hero-photo-admin"><img class="preview-img" src="' + esc(c.cardPhoto || '') + '" alt="Prévia do cartão"><label>Trocar imagem do cartão<input id="cardUpload" type="file" accept="image/jpeg,image/png,image/webp"></label></div></section><section><h3>Monograma e assinatura</h3><div class="photo-admin-grid"><label>Monograma<img class="preview-img" src="' + esc(c.brandLogo || '') + '" alt=""><input data-brand-upload="brandLogo" type="file" accept="image/jpeg,image/png,image/webp"></label><label>Assinatura<img class="preview-img" src="' + esc(c.brandSignature || '') + '" alt=""><input data-brand-upload="brandSignature" type="file" accept="image/jpeg,image/png,image/webp"></label></div></section><section><h3>Fotos do casal</h3><div class="photo-admin-grid">' + (c.couplePhotos || []).map((p, i) => card('couplePhotos', i, p)).join('') + '</div><label>Adicionar foto do casal<input data-photo-upload="couplePhotos" type="file" accept="image/jpeg,image/png,image/webp"></label></section><section><h3>Fotos do local</h3><div class="photo-admin-grid">' + c.photos.map((p, i) => card('photos', i, p)).join('') + '</div><label>Adicionar foto do local<input data-photo-upload="photos" type="file" accept="image/jpeg,image/png,image/webp"></label></section>';
+function validPhone(value){
+ const digits=phoneDigits(value);
+ if(value.trim()&&!/^\d{8,15}$/.test(digits))throw Error(phoneHint);
+ return digits;
 }
-async function upload(file) { if (file.size > 4000000) throw Error('Use uma foto de até 4 MB.'); const r = await fetch('/api/upload', { method: 'POST', headers: { 'Content-Type': file.type }, body: file }); const d = await r.json(); if (!r.ok) throw Error(d.error || 'Não foi possível enviar a foto.'); return d.url }
-function bindPhotos() {
-    $('#heroUpload').onchange = async e => action(async () => { const file = e.target.files[0]; if (!file) return; state.config.heroPhoto = await upload(file); dirty = true; render() });
-    $('#cardUpload').onchange = async e => action(async () => { const file = e.target.files[0]; if (!file) return; state.config.cardPhoto = await upload(file); dirty = true; render() });
-    document.querySelectorAll('[data-brand-upload]').forEach(input => input.onchange = e => action(async () => { const file = e.target.files[0]; if (!file) return; state.config[input.dataset.brandUpload] = await upload(file); dirty = true; render() }));
-    document.querySelectorAll('[data-photo-upload]').forEach(input => input.onchange = e => action(async () => { const file = e.target.files[0]; if (!file) return; state.config[input.dataset.photoUpload].push({ url: await upload(file), alt: '' }); dirty = true; render() }));
-    document.querySelectorAll('[data-photo-alt]').forEach(input => input.oninput = () => { const [kind, index] = input.dataset.photoAlt.split(':'); state.config[kind][Number(index)].alt = input.value; dirty = true });
-    document.querySelectorAll('[data-photo-remove]').forEach(button => button.onclick = () => { const [kind, index] = button.dataset.photoRemove.split(':'); if (kind === 'photos' && state.config.photos.length <= 1) return message('Mantenha pelo menos uma foto do local.'); state.config[kind].splice(Number(index), 1); dirty = true; render() });
-    document.querySelectorAll('[data-photo-move]').forEach(button => button.onclick = () => { const [kind, index, direction] = button.dataset.photoMove.split(':'); const list = state.config[kind], i = Number(index), j = i + Number(direction); [list[i], list[j]] = [list[j], list[i]]; dirty = true; render() });
+function bindPhone(input,onChange,onError){
+ let previous=input.value;
+ input.oninput=()=>{
+  const raw=input.value;
+  try{
+   const digits=phoneDigits(raw);
+   if(digits.length>15)throw Error(phoneHint);
+   if(raw!==digits){
+    const cursor=raw.slice(0,input.selectionStart).replace(/\D/g,'').length;
+    input.value=digits;
+    input.setSelectionRange(cursor,cursor);
+   }
+   previous=digits;
+   onChange(digits);
+  }catch(error){
+   input.value=previous;
+   onError(error.message);
+  }
+ };
 }
-function content() { const c = state.config; return '<h3>Textos e informações do convite</h3>' + [['names', 'Nomes'], ['venue', 'Local'], ['date', 'Data e horário com fuso'], ['map', 'Link do mapa'], ['whatsapp', 'WhatsApp dos noivos'], ['dressTitle', 'Título do traje']].map(([k, l]) => '<label>' + l + '<input data-config="' + k + '" value="' + esc(c[k]) + '"></label>').join('') + ['story', 'dress'].map(k => '<label>' + (k === 'story' ? 'Nossa história' : 'Orientações do traje') + '<textarea data-config="' + k + '">' + esc(c[k]) + '</textarea></label>').join('') }
-function bindContent() { document.querySelectorAll('[data-config]').forEach(e => e.oninput = () => { state.config[e.dataset.config] = e.value; dirty = true }) }
-function gifts() { const c = state.config; return '<h3>Presentes e pagamentos</h3><label>Link padrão do Mercado Pago<input id="defaultPayment" type="url" value="' + esc(c.payment || '') + '" placeholder="https://mpago.la/..."></label><p>O link específico de cada presente tem prioridade. Para valor livre, use o Seu Link do Mercado Pago.</p><button id="newGift">Adicionar presente</button><div class="admin-table-wrap"><table><thead><tr><th>Presente</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead><tbody>' + c.gifts.map((g, i) => '<tr><td>' + esc(g.emoji) + ' ' + esc(g.name) + '</td><td>' + (g.free ? 'Valor livre' : money(g.value)) + '</td><td>' + (g.status === 'received' ? 'Já ganhamos' : 'Disponível') + '</td><td><div class="table-actions"><button data-gift="' + i + '">Editar</button><button data-order="' + i + '" data-direction="-1" ' + (i === 0 ? 'disabled' : '') + '>↑</button><button data-order="' + i + '" data-direction="1" ' + (i === c.gifts.length - 1 ? 'disabled' : '') + '>↓</button><button data-remove-gift="' + i + '" class="outline">Remover</button></div></td></tr>').join('') + '</tbody></table></div><h3>Registros de pagamento</h3><div class="admin-table-wrap"><table><thead><tr><th>Nome informado</th><th>Presente</th><th>Valor</th><th>Status</th><th>Conferência</th></tr></thead><tbody>' + state.contributions.map(r => '<tr><td>' + esc(r.guest_name) + '</td><td>' + esc(r.gift_name) + '</td><td>' + money(r.amount / 100) + '</td><td>' + ({ pending: 'Pendente', approved: 'Aprovado', cancelled: 'Cancelado' })[r.status] + '</td><td><button data-contribution="' + r.id + '">Conferir</button></td></tr>').join('') + '</tbody></table></div>' }
-function giftEditor(index) { const g = index < 0 ? { name: '', description: '', value: 100, emoji: '🎁', photo: '', link: '', status: 'available', free: false } : state.config.gifts[index]; modal('<h2>' + (index < 0 ? 'Novo presente' : 'Editar presente') + '</h2><form id="giftForm">' + field('name', 'Nome', g.name, 'text', 'required maxlength="120"') + '<label>Descrição curta<textarea name="description" maxlength="400">' + esc(g.description) + '</textarea></label>' + field('value', 'Valor (R$)', g.value, 'number', 'required min="0" max="1000000" step="0.01"') + field('emoji', 'Emoji', g.emoji, 'text', 'maxlength="30"') + field('photo', 'URL da foto (opcional)', g.photo, 'text') + '<label>Ou enviar foto<input id="giftUpload" type="file" accept="image/jpeg,image/png,image/webp"></label>' + field('link', 'Link Mercado Pago específico (opcional)', g.link, 'url') + '<label><input name="free" type="checkbox" ' + (g.free ? 'checked' : '') + '> Contribuição de valor livre</label><label>Status<select name="status"><option value="available">Disponível</option><option value="received" ' + (g.status === 'received' ? 'selected' : '') + '>Já ganhamos</option></select></label><button>Salvar no rascunho</button><p id="giftError" role="status"></p></form>'); $('#giftUpload').onchange = async e => { try { const file = e.target.files[0]; if (!file) return; $('#giftForm [name="photo"]').value = await upload(file) } catch (error) { $('#giftError').textContent = error.message } }; $('#giftForm').onsubmit = e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); d.value = Number(d.value); d.free = d.free === 'on'; if (!d.free && d.value < 1) { $('#giftError').textContent = 'Informe o valor do presente.'; return } d.id = g.id || crypto.randomUUID(); if (index < 0) state.config.gifts.push(d); else state.config.gifts[index] = d; dirty = true; $('#modal').close(); render() } }
-function bindGifts() { $('#defaultPayment').oninput = e => { state.config.payment = e.target.value; dirty = true }; $('#newGift').onclick = () => giftEditor(-1); document.querySelectorAll('[data-gift]').forEach(b => b.onclick = () => giftEditor(Number(b.dataset.gift))); document.querySelectorAll('[data-remove-gift]').forEach(b => b.onclick = () => { if (!confirm('Remover o presente? Os registros de pagamento serão preservados.')) return; state.config.gifts.splice(Number(b.dataset.removeGift), 1); dirty = true; render() }); document.querySelectorAll('[data-order]').forEach(b => b.onclick = () => { const i = Number(b.dataset.order), j = i + Number(b.dataset.direction), g = state.config.gifts; [g[i], g[j]] = [g[j], g[i]]; dirty = true; render() }); document.querySelectorAll('[data-contribution]').forEach(b => b.onclick = () => { if (dirty) return message('Salve as alterações antes de conferir pagamentos.'); const r = state.contributions.find(x => x.id === b.dataset.contribution); modal('<h2>Conferir recebimento</h2><p>' + esc(r.guest_name) + ' · ' + esc(r.gift_name) + '</p><form id="paymentForm">' + field('amount', 'Valor efetivamente recebido (R$)', r.amount / 100, 'number', 'required min="1" step="0.01" max="1000000"') + '<label>Status<select name="status">' + [['pending', 'Pendente'], ['approved', 'Recebido e conferido'], ['cancelled', 'Cancelado']].map(([v, l]) => '<option value="' + v + '" ' + (r.status === v ? 'selected' : '') + '>' + l + '</option>').join('') + '</select></label><button>Salvar conferência</button><p id="paymentError" role="status"></p></form>'); $('#paymentForm').onsubmit = async e => { e.preventDefault(); try { const d = Object.fromEntries(new FormData(e.target)); d.amount = Number(d.amount); await api('admin/contributions/' + r.id, d, 'PUT'); $('#modal').close(); await refresh() } catch (error) { $('#paymentError').textContent = error.message } } }) }
+async function refresh(){const next=await api('admin');if(dirty)next.config=state.config;state=next;render()}
+async function action(fn){try{await fn()}catch(e){message(e.message)}}
+let canCreateAccount=false;
+export async function start(){
+ const auth=await api('auth/status');
+ canCreateAccount=auth.canCreateAccount;
+ if(!auth.authenticated){login(auth.setupRequired);return}
+ state=await api('admin');
+ render();
+}
+function login(setup){$('#app').innerHTML='<main class="admin"><a href="/">← Voltar ao convite</a><h1 style="font-size:52px">O nosso <em>cantinho.</em></h1><h3>'+(setup?'Primeiro acesso dos noivos':'Entrar no painel')+'</h3><form id="loginForm">'+(setup?field('setupKey','Código de configuração','','password','required autocomplete="off"'):'')+field('username','Usuário','','text','required autocomplete="username"')+field('password',setup?'Crie uma senha (mínimo 12 caracteres)':'Senha','','password','required minlength="12" maxlength="200" autocomplete="'+(setup?'new-password':'current-password')+'"')+'<button>'+(setup?'Criar acesso':'Entrar')+'</button><p id="panelStatus" role="status"></p></form>'+(setup?'<p>O código de configuração fica na variável SETUP_KEY da hospedagem. Na prévia local, consulte data/setup-key.txt.</p>':'')+'</main>';$('#loginForm').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;await action(async()=>{await api('auth/'+(setup?'setup':'login'),Object.fromEntries(new FormData(e.target)));await start()});b.disabled=false}}
+function render(){
+ const tabs=[['summary','Visão geral'],['photos','Fotos do site'],['gifts','Presentes'],['content','Convite']];
+ const views={summary,photos,gifts,content};
+ $('#app').innerHTML=`<main class="admin wedding-panel">
+  <header class="panel-header">
+   <div class="panel-brand"><img src="/imagens/casal/logoBranca.png" alt=""><div><span>Painel do casamento</span><h1>${esc(state.config.names)}</h1></div></div>
+   <div class="panel-header-actions"><a href="/">Ver convite ↗</a>${canCreateAccount?'<button id="createAnother" class="outline">Criar outro acesso</button>':''}<button id="logout" class="outline">Sair</button></div>
+  </header>
+  <div class="panel-layout">
+   <div class="admin-tabs" role="navigation" aria-label="Menu do painel">${tabs.map(([key,label])=>`<button data-tab="${key}" type="button" ${tab===key?'aria-current="page"':''}>${label}</button>`).join('')}</div>
+   <div class="panel-workspace">
+    <p id="panelStatus" role="status">${dirty?'Há alterações aguardando publicação.':''}</p>
+    <div id="panelBody">${tab==='gifts'?checkoutCard():''}${views[tab]()}</div>
+    <div id="savebar" class="savebar" ${!dirty&&tab!=='gifts'&&tab!=='content'&&tab!=='photos'?'hidden':''}><button id="saveConfig">Publicar alterações</button></div>
+   </div>
+  </div>
+ </main>`;
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render();$(`[data-tab="${tab}"]`).focus()});$('#logout').onclick=()=>action(async()=>{if(dirty&&!confirm('Sair e descartar as alterações não salvas?'))return;await api('auth/logout',{});dirty=false;await start()});$('#saveConfig').onclick=()=>action(async()=>{await api('admin',{config:state.config});dirty=false;await refresh();message('Alterações publicadas no convite.')});
+ if(tab==='photos')bindPhotos();if(tab==='gifts')bindGifts();if(tab==='content')bindContent();if(tab==='summary')$('#refreshPanel').onclick=()=>action(refresh);
+ if(tab==='gifts')$('#checkoutSettings').onclick=checkoutEditor;
+ if(canCreateAccount)$('#createAnother').onclick=accountEditor;
+}
+function accountEditor(){
+ modal('<h2>Criar outro acesso</h2><p>A nova conta terá acesso administrativo ao painel.</p><form id="accountForm">'+field('username','Usuário','','text','required maxlength="100" autocomplete="off"')+field('password','Senha','','password','required minlength="12" maxlength="200" autocomplete="new-password"')+'<button>Criar acesso</button><p id="accountError" role="status"></p></form>');
+ const form=$('#accountForm');
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  const button=form.querySelector('button');
+  button.disabled=true;
+  try{
+   await api('auth/setup',Object.fromEntries(new FormData(form)));
+   form.reset();
+   $('#modal').close();
+   await start();
+   message('Acesso criado.');
+  }catch(error){form.querySelector('#accountError').textContent=error.message}
+  finally{button.disabled=false}
+ };
+}
+function checkoutCard(){
+ const mode=state.checkout.mode;
+ return `<section class="checkout-card" aria-labelledby="checkoutTitle">
+  <div><h2 id="checkoutTitle">Mercado Pago</h2><span class="checkout-status" data-mode="${mode||'none'}">${mode==='live'?'Ativo · produção':mode==='test'?'Ativo · teste':'API não configurada'}</span></div>
+  <button id="checkoutSettings" class="outline">${mode?'Gerenciar conexão':'Configurar API'}</button>
+ </section>`;
+}
+function checkoutEditor(){
+ const mode=state.checkout.mode;
+ modal(`<h2>Configurar Mercado Pago</h2>
+  <p>Copie o Access Token do mesmo ambiente em sua aplicação Checkout Pro. Ao salvar, a API passa a gerar os pagamentos da lista de presentes.</p>
+  <form id="checkoutForm" autocomplete="off">
+   <label>Ambiente<select name="mode"><option value="test">Teste</option><option value="live" ${mode==='live'?'selected':''}>Produção · pagamentos reais</option></select></label>
+   <label>Access Token<input name="token" type="password" placeholder="${mode?'Digite um novo token':''}" required maxlength="512" autocomplete="new-password" spellcheck="false"></label>
+   <button type="submit">${mode?'Salvar novo token':'Validar e salvar'}</button>
+   ${mode?'<button id="disconnectCheckout" type="button" class="outline">Desconectar</button>':''}
+   <p id="checkoutError" role="status"></p>
+  </form>`);
+ const form=$('#checkoutForm');
+ $('#modal').addEventListener('close',()=>form.reset(),{once:true});
+ async function update(method,body){
+  const buttons=[...form.querySelectorAll('button')];
+  buttons.forEach(button=>button.disabled=true);
+  try{
+   state.checkout=await api('admin/mercado-pago',body,method);
+   if(form.isConnected&&$('#modal').open)$('#modal').close();
+   render();
+   message(method==='DELETE'?'API desconectada. Os links manuais voltaram a ser usados.':'Mercado Pago configurado.');
+  }catch(error){
+   form.querySelector('#checkoutError').textContent=error.message;
+  }finally{
+   buttons.forEach(button=>button.disabled=false);
+  }
+ }
+ form.onsubmit=e=>{e.preventDefault();update('PUT',Object.fromEntries(new FormData(form)))};
+ if(mode)$('#disconnectCheckout').onclick=()=>{if(confirm('Desconectar a API do Mercado Pago?'))update('DELETE')};
+}
+function summary(){return '<h3>Painel do site</h3><p>Edite as fotos, os presentes e as informações do convite pelas abas ao lado.</p><div class="admin-stats"><div><strong>'+money(state.summary.received)+'</strong><span>Presentes conferidos</span></div></div><button id="refreshPanel">Atualizar dados</button>'}
+function photos(){const c=state.config;const cards=(kind,list)=>'<div class="photo-admin-grid">'+list.map((p,i)=>'<article class="photo-admin-card"><img class="preview-img" src="'+esc(p.url)+'" alt="'+esc(p.alt||'')+'"><label>Descrição da foto<input data-photo-alt="'+kind+':'+i+'" value="'+esc(p.alt||'')+'"></label><div class="table-actions"><button data-photo-move="'+kind+':'+i+':-1" '+(i===0?'disabled':'')+'>↑</button><button data-photo-move="'+kind+':'+i+':1" '+(i===list.length-1?'disabled':'')+'>↓</button><button class="outline" data-photo-remove="'+kind+':'+i+'">Remover</button></div></article>').join('')+'</div>';return '<h3>Fotos do site</h3><p>Troque a capa e organize as fotos do casal e do local. As alterações só entram no site depois de clicar em “Publicar alterações”.</p><section class="hero-photo-admin"><h4>Capa principal</h4><img class="preview-img" src="'+esc(c.heroPhoto||'')+'" alt="Foto atual da capa"><label>Trocar foto da capa<input id="heroUpload" type="file" accept="image/jpeg,image/png,image/webp"></label></section><section><h4>Fotos do casal</h4>'+cards('couplePhotos',c.couplePhotos||[])+'<label>Adicionar foto do casal<input data-photo-upload="couplePhotos" type="file" accept="image/jpeg,image/png,image/webp"></label></section><section><h4>Fotos do local</h4>'+cards('photos',c.photos||[])+'<label>Adicionar foto do local<input data-photo-upload="photos" type="file" accept="image/jpeg,image/png,image/webp"></label></section>'}
+async function uploadPhoto(file){if(file.size>4000000)throw Error('Use uma foto de até 4 MB.');const r=await fetch('/api/upload',{method:'POST',headers:{'Content-Type':file.type},body:file});const d=await r.json();if(!r.ok)throw Error(d.error||'Não foi possível enviar a foto.');return d.url}
+function bindPhotos(){
+ $('#heroUpload').onchange=e=>action(async()=>{const file=e.target.files[0];if(!file)return;state.config.heroPhoto=await uploadPhoto(file);dirty=true;render()});
+ document.querySelectorAll('[data-photo-upload]').forEach(input=>input.onchange=e=>action(async()=>{const file=e.target.files[0];if(!file)return;const kind=input.dataset.photoUpload;state.config[kind]??=[];state.config[kind].push({url:await uploadPhoto(file),alt:''});dirty=true;render()}));
+ document.querySelectorAll('[data-photo-alt]').forEach(input=>input.oninput=()=>{const [kind,index]=input.dataset.photoAlt.split(':');state.config[kind][Number(index)].alt=input.value;dirty=true;$('#savebar').hidden=false;message('Há alterações aguardando publicação.')});
+ document.querySelectorAll('[data-photo-remove]').forEach(button=>button.onclick=()=>{const [kind,index]=button.dataset.photoRemove.split(':');const list=state.config[kind];if(kind==='photos'&&list.length<2)return message('Mantenha pelo menos uma foto do local.');list.splice(Number(index),1);dirty=true;render()});
+ document.querySelectorAll('[data-photo-move]').forEach(button=>button.onclick=()=>{const [kind,index,direction]=button.dataset.photoMove.split(':');const list=state.config[kind],i=Number(index),j=i+Number(direction);[list[i],list[j]]=[list[j],list[i]];dirty=true;render()});
+}
+function gifts(){const c=state.config;return '<h3>Presentes e Mercado Pago</h3><div class="legacy-payment"><label>Link padrão do Mercado Pago<input id="defaultPayment" type="url" value="'+esc(c.payment||'')+'" placeholder="https://mpago.la/..."></label><p>O link específico de cada presente tem prioridade. Para valor livre, use o Seu Link do Mercado Pago, no qual a pessoa informa o valor.</p></div><button id="newGift">Adicionar presente</button><div class="admin-table-wrap"><table><thead><tr><th>Presente</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead><tbody>'+c.gifts.map((g,i)=>'<tr><td>'+esc(g.emoji)+' '+esc(g.name)+'</td><td>'+(g.free?'Valor livre':money(g.value))+'</td><td>'+(g.status==='received'?'Já ganhamos':'Disponível')+'</td><td><div class="table-actions"><button data-gift="'+i+'">Editar</button><button data-order="'+i+'" data-direction="-1" '+(i===0?'disabled':'')+'>↑</button><button data-order="'+i+'" data-direction="1" '+(i===c.gifts.length-1?'disabled':'')+'>↓</button><button data-remove-gift="'+i+'" class="outline">Remover</button></div></td></tr>').join('')+'</tbody></table></div><h3>Registros de quem presenteou</h3><p>Um registro pendente é uma intenção de presentear. Confira o valor e o pagador na conta Mercado Pago antes de aprovar. O total soma somente os registros aprovados.</p><div class="admin-table-wrap"><table><thead><tr><th>Convidado</th><th>Presente</th><th>Valor</th><th>Status</th><th>Conferência</th></tr></thead><tbody>'+state.contributions.map(r=>'<tr><td>'+esc(r.guest_name)+'</td><td>'+esc(r.gift_name)+'</td><td>'+money(r.amount/100)+'</td><td>'+({pending:'Pendente',approved:'Aprovado manualmente',cancelled:'Cancelado'})[r.status]+'</td><td><button data-contribution="'+r.id+'">Conferir / alterar</button></td></tr>').join('')+'</tbody></table></div>'}
+function giftEditor(index){const g=index<0?{name:'',description:'',value:100,emoji:'🎁',photo:'',link:'',status:'available',free:false}:state.config.gifts[index];modal('<h2>'+(index<0?'Novo presente':'Editar presente')+'</h2><form id="giftForm">'+field('name','Nome',g.name,'text','required maxlength="120"')+'<label>Descrição curta<textarea name="description" maxlength="400">'+esc(g.description)+'</textarea></label>'+field('value','Valor (R$)',g.value,'number','required min="0" max="1000000" step="0.01"')+field('emoji','Emoji',g.emoji,'text','maxlength="30"')+field('photo','URL da foto (opcional)',g.photo,'text')+'<label>Ou enviar foto<input id="giftUpload" type="file" accept="image/jpeg,image/png,image/webp"></label>'+field('link','Link Mercado Pago específico (opcional)',g.link,'url')+'<label><input name="free" type="checkbox" '+(g.free?'checked':'')+'> Contribuição de valor livre</label><label>Status<select name="status"><option value="available">Disponível</option><option value="received" '+(g.status==='received'?'selected':'')+'>Já ganhamos</option></select></label><p>Marcar “Já ganhamos” oculta o botão do presente. Para contabilizar dinheiro recebido, aprove o registro correspondente após conferir na conta.</p><button>Salvar no rascunho</button><p id="giftError" role="status"></p></form>');$('#giftUpload').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>4000000)throw Error('Use uma foto de até 4 MB.');const r=await fetch('/api/upload',{method:'POST',headers:{'Content-Type':file.type},body:file});const d=await r.json();if(!r.ok)throw Error(d.error);$('#giftForm [name="photo"]').value=d.url;}catch(error){$('#giftError').textContent=error.message}};$('#giftForm').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.value=Number(d.value);d.free=d.free==='on';if(!d.free&&d.value<1){$('#giftError').textContent='Informe o valor do presente.';return}d.id=g.id||crypto.randomUUID();if(index<0)state.config.gifts.push(d);else state.config.gifts[index]=d;dirty=true;$('#modal').close();render()}}
+function bindGifts(){$('#defaultPayment').oninput=e=>{state.config.payment=e.target.value;dirty=true};$('#newGift').onclick=()=>giftEditor(-1);document.querySelectorAll('[data-gift]').forEach(b=>b.onclick=()=>giftEditor(Number(b.dataset.gift)));document.querySelectorAll('[data-remove-gift]').forEach(b=>b.onclick=()=>{if(!confirm('Remover o presente? Os registros de recebimento serão preservados.'))return;state.config.gifts.splice(Number(b.dataset.removeGift),1);dirty=true;render()});document.querySelectorAll('[data-order]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.order),j=i+Number(b.dataset.direction);const g=state.config.gifts;[g[i],g[j]]=[g[j],g[i]];dirty=true;render()});document.querySelectorAll('[data-contribution]').forEach(b=>b.onclick=()=>{if(dirty){message('Salve conteúdo e presentes antes de conferir pagamentos.');return}const r=state.contributions.find(r=>r.id===b.dataset.contribution);modal('<h2>Conferir recebimento</h2><p>'+esc(r.guest_name)+' · '+esc(r.gift_name)+'</p><form id="paymentForm">'+field('amount','Valor efetivamente recebido (R$)',r.amount/100,'number','required min="1" step="0.01" max="1000000"')+'<label>Status<select name="status">'+[['pending','Pendente'],['approved','Recebido e conferido no Mercado Pago'],['cancelled','Cancelado']].map(([v,l])=>'<option value="'+v+'" '+(r.status===v?'selected':'')+'>'+l+'</option>').join('')+'</select></label><button>Salvar conferência</button><p id="paymentError" role="status"></p></form>');$('#paymentForm').onsubmit=async e=>{e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));d.amount=Number(d.amount);await api('admin/contributions/'+r.id,d,'PUT');$('#modal').close();await refresh()}catch(error){$('#paymentError').textContent=error.message}}})}
+function content(){const c=state.config;return '<h3>Conteúdo do convite</h3><p>Editar estes campos é opcional. Salvar presentes ou convidados não modifica os textos, as cores ou as fotos.</p>'+[['names','Nomes'],['venue','Local'],['date','Data e horário com fuso'],['map','Link do mapa'],['whatsapp','WhatsApp dos noivos'],['dressTitle','Título do traje']].map(([k,l])=>'<label>'+l+'<input data-config="'+k+'" value="'+esc(c[k])+'"'+(k==='whatsapp'?' type="tel" inputmode="numeric" aria-describedby="panelStatus"':'')+'></label>').join('')+['story','dress'].map(k=>'<label>'+(k==='story'?'Nossa história':'Orientações do traje')+'<textarea data-config="'+k+'">'+esc(c[k])+'</textarea></label>').join('')}
+function bindContent(){
+ document.querySelectorAll('[data-config]').forEach(input=>{
+  const key=input.dataset.config;
+  const update=value=>{state.config[key]=value;dirty=true};
+  if(key==='whatsapp')bindPhone(input,value=>{update(value);message('Há alterações aguardando publicação.')},message);
+  else input.oninput=()=>update(input.value);
+ });
+}

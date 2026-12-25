@@ -152,7 +152,8 @@ João e Ana;2;
 
 - Compartilhe cada link apenas com o convidado correspondente. O código aleatório torna difícil adivinhar outros convites, mas quem recebe ou encaminha um link tem acesso à confirmação daquele convite.
 - Não coloque senha, `SETUP_KEY`, banco ou backups no GitHub. `.gitignore` já exclui esses arquivos.
-- Em produção, o cookie da sessão tem `HttpOnly`, `SameSite=Strict` e `Secure`; expira em 12 horas. Alterações exigem o domínio exato de `APP_URL`.
+- Em produção, o cookie da sessão tem `HttpOnly`, `SameSite=Strict` e `Secure` e expira em 12 horas. Alterações exigem o domínio exato de `APP_URL`.
+- A chave `SETUP_KEY` deve ter pelo menos 24 caracteres aleatórios em produção e serve para criar a primeira conta. Para criar outras contas, entre no painel e use **Criar outro acesso**.
 - O login tem limite de tentativas. Para este servidor único atrás do proxy da hospedagem, a contagem é conservadora pelo endereço da conexão; depois de muitas tentativas, aguarde 15 minutos.
 - Guarde a senha num lugar seguro. Para recuperar, no terminal do servidor (ou **Shell** do Render), execute `npm run reset-password`. A nova senha é digitada de forma oculta e todas as sessões antigas são encerradas.
 - Para criar um backup consistente, execute `npm run backup`. Ele inclui uma cópia SQLite e as fotos enviadas em `DATA_DIR/backups/DATA-HORARIO`.
@@ -169,6 +170,16 @@ npm test
 ```
 
 Os testes cobrem autenticação e revogação de sessão, proteção de origem, convite nominal, limites de lugares, edição de RSVP sem duplicação, privacidade das rotas, links Mercado Pago, contribuições livres, conferência manual, totais financeiros, persistência após reinício e importação de CSV com aspas.
+
+## Notificações por e-mail
+
+O convite envia os avisos para **marialuisaa0185@gmail.com** quando um convidado envia uma resposta de presença ou quando um pagamento de presente ou contribuição passa para **Aprovado** no painel dos noivos.
+
+1. Verifique o domínio do remetente no [Resend](https://resend.com/docs/dashboard/domains/introduction) e crie uma chave de API com permissão de envio.
+2. No projeto da Vercel, adicione `RESEND_API_KEY` com a chave e `NOTIFICATION_FROM_EMAIL` com o endereço de envio do domínio verificado, por exemplo `Convite Luisa e Gabriel <convite@seu-dominio.com.br>`. Para uso local, coloque as mesmas variáveis em `.env`.
+3. Faça um novo deploy. Envie uma resposta com um convite de teste e aprove um pagamento de teste registrado no painel para conferir os avisos.
+
+Se o Resend falhar, o registro continua salvo e a falha aparece nos logs do servidor. O envio não é repetido automaticamente.
 
 A inspeção visual em navegador não foi executada neste ambiente. A marcação e os estilos existentes do convite foram preservados; os estilos novos atendem somente campos funcionais e painel. Recomenda-se realizar o teste no celular descrito no passo de publicação antes do envio geral.
 
