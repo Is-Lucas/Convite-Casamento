@@ -464,3 +464,16 @@ fieldset.campo{border:0}
  .local .foto-local{aspect-ratio:4/3}.local .fx{height:45%}.local .fx.e{left:-18px}.local .fx.d{right:-18px}
  .rodape{padding-bottom:230px}.rodape .fl{height:190px}
 }
+
+/* Fotos maiores e sem recortes em miniatura nos celulares. */
+@media (max-width:640px){
+  .momento:nth-child(n) .foto,
+  .momento .foto.paisagem{width:min(100%,380px);margin-inline:auto;aspect-ratio:4/5}
+  .momento .foto img{width:100%;height:100%;object-fit:cover;object-position:center}
+  .galeria{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;gap:14px;padding-inline:var(--gut)}
+  .galeria .g,
+  .galeria .g:nth-child(n){grid-column:auto;grid-row:auto;width:100%;height:auto;aspect-ratio:4/3}
+  .galeria .g img{width:100%;height:100%;object-fit:cover;object-position:center}
+  .local{width:100%;margin-inline:auto}
+  .local .foto-local{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+}
