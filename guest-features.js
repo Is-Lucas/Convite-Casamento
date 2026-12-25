@@ -69,9 +69,7 @@ async function openFixedGift(gift,guest,button,modal){
  button.disabled=true;
  try{
   const result=await request('contributions',{giftId:gift.id,slug:guest?.slug,direct:true});
-  const link=document.createElement('a');
-  link.href=result.paymentUrl;
-  link.click();
+  window.location.assign(result.paymentUrl);
  }catch(error){
   modal('<h2>'+esc(gift.name)+'</h2><p role="alert">'+esc(error.message)+'</p>');
  }finally{
@@ -82,7 +80,7 @@ async function openFixedGift(gift,guest,button,modal){
 export function gift(index,config,guest,modal){
  const gift=config.gifts[index];if(!gift)return;
  if(!gift.free&&gift.status==='received'){modal('<h2>Já ganhamos este presente, obrigado!</h2>');return}
- if(!gift.free)return openFixedGift(gift,guest,$('[data-gift="'+index+'"]'),modal);
+ if(!gift.free)return openFixedGift(gift,guest,$('[data-gift-index="'+index+'"]'),modal);
  modal('<h2>'+esc(gift.name)+'</h2><p>'+esc(gift.description||'')+'</p><form id="contributeForm">'+(!guest?'<label>Seu nome<input id="giverName" required maxlength="120" autocomplete="name"></label>':'<p>Com carinho, '+esc(guest.name)+'.</p>')+'<label>Quanto deseja contribuir? (R$)<input id="giftAmount" type="number" min="1" max="1000000" step="0.01" required inputmode="decimal"></label><button type="submit">Ir para o Mercado Pago ↗</button><p id="giftStatus" role="status"></p></form><p class="note">Pix e cartão são escolhidos no Mercado Pago. O recebimento será conferido pelos noivos.</p>');
  $('#contributeForm').onsubmit=async e=>{e.preventDefault();const button=e.target.querySelector('button');button.disabled=true;try{const result=await request('contributions',{giftId:gift.id,slug:guest?.slug,name:$('#giverName')?.value,amount:Number($('#giftAmount').value)});
  const link=document.createElement('a');link.href=result.paymentUrl;link.target='_blank';link.rel='noopener';link.className='button';link.textContent='Abrir pagamento no Mercado Pago ↗';
