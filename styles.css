@@ -1502,25 +1502,6 @@ p {
     margin: 8px 0 0
 }
 
-#intro .garden-portal {
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    perspective: 1000px;
-    border-radius: 160px 160px 0 0;
-    border: 1px solid #b89b6166;
-    background: radial-gradient(ellipse at bottom, #a38b3d33, transparent 70%);
-    box-shadow: 0 0 90px #d3b46d12, inset 0 0 65px #0008;
-    overflow: visible
-}
-
-.portal-glow {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: radial-gradient(ellipse at 50% 90%, #dfcb8940, transparent 65%)
-}
-
 #intro .letter {
     inset: 55px 12px 25px;
     height: auto;
@@ -1552,41 +1533,6 @@ p {
     letter-spacing: 4px
 }
 
-.gate {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 50%;
-    z-index: 3;
-    transition: transform 1.9s cubic-bezier(.2, .65, .25, 1), opacity 1.8s;
-    background: #0b231b99;
-    backface-visibility: hidden
-}
-
-.gate-left {
-    left: 0;
-    transform-origin: left center;
-    border-radius: 160px 0 0 0
-}
-
-.gate-right {
-    right: 0;
-    transform-origin: right center;
-    border-radius: 0 160px 0 0
-}
-
-.gate svg {
-    width: 100%;
-    height: 100%;
-    stroke: #c0a369;
-    stroke-width: 1;
-    filter: drop-shadow(0 0 3px #d0b57b33)
-}
-
-.gate-right svg {
-    transform: scaleX(-1)
-}
-
 #intro .seal {
     top: 61%;
     left: calc(50% - 29px);
@@ -1598,16 +1544,6 @@ p {
     color: #f1dbab;
     box-shadow: 0 0 28px #d4bd7055;
     font-size: 19px
-}
-
-#intro .opened .gate-left {
-    transform: rotateY(-106deg);
-    opacity: .3
-}
-
-#intro .opened .gate-right {
-    transform: rotateY(106deg);
-    opacity: .3
 }
 
 #intro .opened .letter {
@@ -1950,7 +1886,6 @@ footer:after {
 
 @media(prefers-reduced-motion:reduce) {
 
-    .gate,
     #intro .letter {
         transition: none
     }
@@ -2881,27 +2816,8 @@ h2 em {
     color: #59622D
 }
 
-#intro .garden-portal {
-    border-color: var(--sage);
-    background: radial-gradient(ellipse at bottom, #EEC47480, #F6F8DB33 70%);
-    box-shadow: 0 0 90px #EEC47440, inset 0 0 65px #ADBACB30
-}
-
-.portal-glow {
-    background: radial-gradient(ellipse at 50% 90%, #EEC47499, transparent 65%)
-}
-
 #intro .letter {
     color: var(--ink)
-}
-
-.gate {
-    background: #ADBACBCC
-}
-
-.gate svg {
-    stroke: #59622D;
-    filter: drop-shadow(0 0 3px #EEC47499)
 }
 
 #intro .seal {
@@ -3258,25 +3174,6 @@ footer:after {
 #intro>.eyebrow,
 .hero-content>.eyebrow {
     display: none
-}
-
-#intro .garden-portal {
-    background: #fff;
-    border-color: #C0D7B7;
-    box-shadow: 0 0 55px #EEC4741A
-}
-
-.portal-glow {
-    background: radial-gradient(ellipse at bottom, #EEC47430, transparent 70%)
-}
-
-.gate {
-    background: #FFFFFFF0
-}
-
-.gate svg {
-    stroke: #9EBA90;
-    filter: none
 }
 
 #intro .seal {
@@ -4407,3 +4304,311 @@ footer:after {
         width: 100%
     }
 }
+
+#intro .wedding-envelope {
+    inset: 0;
+    height: 100%;
+    overflow: visible;
+}
+
+#intro .wedding-envelope :is(.back, .pocket, .flap) {
+    inset: 31% 0 11%;
+    border-radius: 6px;
+    transition: opacity .45s 1.12s;
+}
+
+#intro .wedding-envelope .back {
+    background: #c7d3b7;
+    border: 1px solid #a9b99a;
+    box-shadow: 0 16px 32px #34453830;
+}
+
+#intro .wedding-envelope .pocket {
+    background:
+        linear-gradient(31deg, transparent 49%, #697d5a40 50%, transparent 51%) left / 50% 100% no-repeat,
+        linear-gradient(-31deg, transparent 49%, #697d5a40 50%, transparent 51%) right / 50% 100% no-repeat,
+        linear-gradient(145deg, #e1e7d5, #b5c6a7);
+}
+
+#intro .wedding-envelope .flap {
+    clip-path: polygon(0 0, 100% 0, 50% 65%);
+    background: linear-gradient(#eef2e6, #d4e0cc);
+    transition: transform .55s ease-in-out, opacity .45s 1.12s, z-index 0s .28s;
+}
+
+#intro .wedding-envelope .seal {
+    top: 67%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    border: 1px solid #526544;
+    border-radius: 46% 54% 49% 51% / 54% 43% 57% 46%;
+    background: radial-gradient(circle at 33% 26%, #8b9e76, #617751 60%, #455b3b);
+    box-shadow: inset 0 0 0 4px #d4dfb435, inset 0 0 0 6px #36492f50, 0 4px 8px #35452d55;
+    transform: translate(-50%, -50%);
+    transition: transform .42s ease, opacity .32s .06s;
+}
+
+#intro .wedding-envelope .seal-crest {
+    filter: brightness(0) invert(.94) sepia(.22);
+    mix-blend-mode: normal;
+}
+
+#intro .wedding-envelope .seal:hover {
+    transform: translate(-50%, -50%) scale(1.04);
+}
+
+#intro .wedding-envelope.opened .seal {
+    transform: translate(-24%, -12%) rotate(22deg) scale(.82);
+}
+
+#intro .wedding-envelope .letter-slot {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    clip-path: inset(-24px -24px 11% -24px);
+    pointer-events: none;
+}
+
+#intro .wedding-envelope .letter {
+    inset: 4% 4% 13%;
+    visibility: hidden;
+    padding-inline: clamp(15px, 5vw, 26px);
+    border-radius: 2px;
+    border: 1px solid #dcd3c2;
+    color: #333d32;
+    background:
+        radial-gradient(ellipse, #6e563918 0, transparent 65%) 0 0 / 3px 4px repeat,
+        url("/imagens/casal/logoVerde.png") center / min(36%, 94px) auto no-repeat,
+        #faf6ed;
+    background-blend-mode: multiply, soft-light;
+    box-shadow: inset 0 0 22px #927c5514, 0 9px 20px #34453829;
+    transform: translateY(72%) scale(.95);
+    transition: opacity .18s .46s, transform .98s .51s cubic-bezier(.2, .7, .22, 1);
+}
+
+#intro .wedding-envelope .letter::before {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border: 1px solid #afa18480;
+    box-shadow: inset 0 0 0 1px #fffaf1;
+    pointer-events: none;
+}
+
+#intro .wedding-envelope .portal-date::before,
+#intro .wedding-envelope .portal-date::after {
+    content: "";
+    display: inline-block;
+    width: .8em;
+    height: 1px;
+    margin-inline: .5em;
+    background: #988564;
+    vertical-align: middle;
+}
+
+#intro .wedding-envelope.opened :is(.back, .pocket, .flap) {
+    opacity: 0;
+}
+
+#intro .wedding-envelope.opened .letter {
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+
+#intro .wedding-envelope.opened .letter-slot {
+    clip-path: inset(-24px);
+    transition: clip-path 0s 1.57s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #intro .wedding-envelope :is(.back, .pocket, .flap, .letter, .seal),
+    #intro .wedding-envelope.opened .letter-slot {
+        transition: none;
+    }
+}
+
+#intro .portal-title {
+    font-size: clamp(36px, 6vw, 68px);
+}
+
+#intro .envelope-stage {
+    width: min(100%, 440px);
+    height: clamp(225px, 46svh, 420px);
+}
+
+#intro .wedding-envelope .seal {
+    width: clamp(56px, 9svh, 76px);
+    height: clamp(56px, 9svh, 76px);
+}
+
+#intro .letter .guest {
+    font-size: clamp(27px, 7vw, 42px);
+}
+
+#intro .letter .script:not(.guest) {
+    font-size: clamp(30px, 7.5vw, 44px) !important;
+}
+
+#intro .letter .eyebrow,
+#intro .portal-date,
+#intro .hint,
+#intro .portal-foot {
+    font-size: clamp(11px, 2.8vw, 13px);
+}
+
+#intro .enter,
+#app > main:has(> .hero) .actions > :is(button, a),
+#app > main:has(> .hero) .hero .button,
+#app > main:has(> .hero) .gift button {
+    min-height: 48px;
+    font-size: clamp(12px, 2.8vw, 14px);
+    line-height: 1.4;
+}
+
+#app > main:has(> .hero) > section {
+    padding-inline: clamp(16px, 4vw, 64px);
+}
+
+#app > main:has(> .hero) .hero-content {
+    width: min(100% - 32px, 960px);
+    max-width: none;
+    padding-inline: clamp(12px, 3vw, 40px);
+}
+
+#app > main:has(> .hero) .hero h1.signature-title {
+    width: min(100%, 580px);
+    max-width: none;
+}
+
+#app > main:has(> .hero) :is(.hero .script.welcome, .rsvp .script) {
+    font-size: clamp(27px, 5vw, 40px);
+}
+
+#app > main:has(> .hero) .hero :is(.date, small) {
+    font-size: clamp(12px, 2.8vw, 15px);
+}
+
+#app > main:has(> .hero) .hero .countdown b {
+    font-size: clamp(29px, 6vw, 46px);
+}
+
+#app > main:has(> .hero) h2 {
+    font-size: clamp(42px, 6.5vw, 84px);
+}
+
+#app > main:has(> .hero) :is(.section-head p, .story-body, .dress-grid p, .venue .split p, .rsvp p:not(.script)) {
+    font-size: clamp(17px, 1.6vw, 20px);
+    line-height: 1.7;
+}
+
+#app > main:has(> .hero) :is(.split, .gallery, .dress-grid, .gift-grid) {
+    max-width: 1320px;
+}
+
+#app > main:has(> .hero) :is(.section-head, .story-body) {
+    max-width: 760px;
+}
+
+#app > main:has(> .hero) .couple-moment {
+    --photo-card-width: min(460px, calc((100% - 24px) / 2));
+    max-width: 960px;
+}
+
+#app > main:has(> .hero) .moment-photos button {
+    max-width: 460px;
+}
+
+#app > main .moment-full-width {
+    max-width: none;
+    margin: 0;
+}
+
+#app > main .moment-full-width .moment-photos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(4px, 1vw, 12px);
+    justify-items: center;
+}
+
+#app > main .moment-full-width .moment-photos button {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    transform: none;
+}
+
+#app > main .moment-full-width .moment-photos button:only-child {
+    grid-column: 1 / -1;
+    max-width: 680px;
+}
+
+#app > main .moment-full-width .moment-photos img {
+    height: auto;
+    aspect-ratio: 4 / 5;
+    border-radius: 0;
+    object-position: center;
+}
+
+#app > main .moment-full-width figcaption {
+    margin: 20px auto 0;
+    padding-inline: 16px;
+}
+
+@media (max-width: 540px) {
+    #app > main .moment-full-width .moment-photos {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #app > main .moment-full-width .moment-photos img {
+        aspect-ratio: auto;
+    }
+}
+
+@media (max-height: 450px) and (orientation: landscape) {
+    #intro .portal-title {
+        font-size: 30px;
+    }
+
+    #intro .envelope-stage {
+        width: min(100%, 320px);
+        height: clamp(155px, 45svh, 200px);
+    }
+
+    #intro .letter .script:not(.guest) {
+        font-size: 26px !important;
+    }
+}
+
+.photo-admin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 16px;
+    margin: 14px 0 20px;
+}
+.photo-admin-card,
+.hero-photo-admin {
+    border: 1px solid #d8d4ca;
+    border-radius: 12px;
+    padding: 12px;
+    background: #fffdf8;
+}
+.photo-admin-card .preview-img,
+.photo-admin-grid .preview-img,
+.hero-photo-admin .preview-img {
+    display: block;
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+.hero-photo-admin { max-width: 520px; }
+.photo-admin-card .table-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.photo-admin-card .table-actions button { min-width: 42px; }
+.photo-admin-grid label { min-width: 0; }
+.admin #panelBody section { margin: 22px 0; }
+.admin #panelBody section > h3 { margin-bottom: 10px; }

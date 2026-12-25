@@ -16,6 +16,7 @@ data/
 
 node_modules/
 .npm-cache/
+.tools/
 .vercel/
 public/
 entrega/
