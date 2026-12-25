@@ -20,3 +20,5 @@ node_modules/
 .vercel/
 public/
 entrega/
+.vercel
+.env*
