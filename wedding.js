@@ -143,14 +143,24 @@ const topo = $('#topo');
 const onScroll = () => topo.classList.toggle('on', scrollY > innerHeight * 0.6 || topo.classList.contains('aberto'));
 addEventListener('scroll', onScroll, { passive: true }); onScroll();
 const menuBtn = $('#menuBtn');
-menuBtn.addEventListener('click', () => {
-  const a = topo.classList.toggle('aberto');
-  menuBtn.setAttribute('aria-expanded', a); menuBtn.textContent = a ? 'Fechar' : 'Menu';
-  root.classList.toggle('locked', a); onScroll();
+function setMenuOpen(open, returnFocus = false) {
+  topo.classList.toggle('aberto', open);
+  menuBtn.setAttribute('aria-expanded', String(open));
+  menuBtn.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+  menuBtn.textContent = open ? 'Fechar' : 'Menu';
+  root.classList.toggle('locked', open);
+  onScroll();
+  if (open) requestAnimationFrame(() => document.querySelector('.menu a')?.focus({ preventScroll: true }));
+  else if (returnFocus) menuBtn.focus({ preventScroll: true });
+}
+menuBtn.setAttribute('aria-label', 'Abrir menu');
+menuBtn.addEventListener('click', () => setMenuOpen(!topo.classList.contains('aberto')));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && topo.classList.contains('aberto')) setMenuOpen(false, true);
 });
 document.querySelectorAll('.menu a').forEach(a => a.addEventListener('click', () => {
   if (!topo.classList.contains('aberto')) return;
-  topo.classList.remove('aberto'); root.classList.remove('locked'); menuBtn.textContent = 'Menu'; menuBtn.setAttribute('aria-expanded', false);
+  setMenuOpen(false);
 }));
 
 /* contagem regressiva */
